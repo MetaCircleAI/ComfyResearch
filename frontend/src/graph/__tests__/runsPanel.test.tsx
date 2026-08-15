@@ -88,3 +88,76 @@ test("surfaces an error and keeps the row when deleting a run fails", async () =
 
   await act(async () => { root.unmount(); });
 });
+
+test("refresh re-fetches metrics for a live selected run but reuses the cache for a terminal one", async () => {
+  const runsBody = {
+    runs: [
+      { run_id: "run-live", group_id: null, origin: "human", status: "running",
+        created_at: 1, finished_at: null, trainer_node_id: "t1", final_loss: null,
+        final_test_loss: null, steps_completed: 2, duration_seconds: null, hyperparams: {} },
+      { run_id: "run-done", group_id: null, origin: "human", status: "completed",
+        created_at: 1, finished_at: 2, trainer_node_id: "t1", final_loss: 0.1,
+        final_test_loss: null, steps_completed: 4, duration_seconds: 1, hyperparams: {} },
+    ],
+    next_cursor: null,
+  };
+  const metricsCalls: Record<string, number> = {};
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    const m = /\/api\/runs\/([^/]+)\/metrics/.exec(url);
+    if (m) {
+      const runId = m[1]!;
+      metricsCalls[runId] = (metricsCalls[runId] ?? 0) + 1;
+      return { ok: true, json: async () => ({ source: "test", data: { loss_history: [1, 2], step_ticks: [0, 1] } }) };
+    }
+    // Mirror a real fetch: every call decodes a fresh object/array, so the
+    // `rows` array reference changes on every poll even when content doesn't.
+    return { ok: true, json: async () => JSON.parse(JSON.stringify(runsBody)) };
+  }) as unknown as typeof fetch);
+
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(<RunsPanel onOpenRunGraph={() => {}} />);
+  });
+  await act(async () => { await Promise.resolve(); });
+
+  const liveCheckbox = host.querySelector<HTMLInputElement>('[aria-label="Compare run-live"]');
+  const doneCheckbox = host.querySelector<HTMLInputElement>('[aria-label="Compare run-done"]');
+  expect(liveCheckbox).not.toBeNull();
+  expect(doneCheckbox).not.toBeNull();
+
+  const flush = async () => {
+    for (let i = 0; i < 8; i++) {
+      await Promise.resolve();
+    }
+  };
+
+  await act(async () => {
+    liveCheckbox!.click();
+    await flush();
+  });
+  await act(async () => {
+    doneCheckbox!.click();
+    await flush();
+  });
+
+  expect(metricsCalls["run-live"]).toBeGreaterThanOrEqual(1);
+  expect(metricsCalls["run-done"]).toBe(1);
+  const liveCallsBeforeRefresh = metricsCalls["run-live"]!;
+
+  const refreshBtn = Array.from(host.querySelectorAll("button")).find(
+    (b) => b.textContent === "Refresh",
+  );
+  expect(refreshBtn).toBeTruthy();
+  await act(async () => {
+    refreshBtn!.click();
+    await flush();
+  });
+
+  // the live run's metrics must be refetched since its history can still grow
+  expect(metricsCalls["run-live"]).toBeGreaterThan(liveCallsBeforeRefresh);
+  // the terminal run's metrics are immutable, so the cache is reused
+  expect(metricsCalls["run-done"]).toBe(1);
+
+  await act(async () => { root.unmount(); });
+});

@@ -85,10 +85,19 @@ export function RunsPanel({
     const ids = Array.from(selectedRunIds);
     void Promise.all(
       ids.map(async (runId) => {
-        const cached = metricsCacheRef.current.get(runId);
-        if (cached) return { runId, data: cached };
+        // Live runs (queued/running) must not serve stale cached metrics: their
+        // loss history keeps growing while the row list polls, so always refetch.
+        // Terminal runs' metrics are immutable once finished, so caching is safe.
+        const row = rows.find((r) => r.run_id === runId);
+        const isLive = row != null && ACTIVE_STATUSES.has(row.status);
+        if (!isLive) {
+          const cached = metricsCacheRef.current.get(runId);
+          if (cached) return { runId, data: cached };
+        }
         const res = await fetchRunMetrics(runId);
-        metricsCacheRef.current.set(runId, res.data);
+        if (!isLive) {
+          metricsCacheRef.current.set(runId, res.data);
+        }
         return { runId, data: res.data };
       }),
     )
@@ -106,7 +115,9 @@ export function RunsPanel({
     return () => {
       cancelled = true;
     };
-  }, [selectedRunIds]);
+    // `rows` is included so a poll-driven reload re-runs this effect: live-run
+    // metrics bypass the cache above, terminal-run metrics still hit it.
+  }, [selectedRunIds, rows]);
 
   return (
     <aside className="cr-nodes-panel" aria-label="Runs">

@@ -5824,6 +5824,8 @@ export function ResearchCanvas() {
       ]);
       setActiveProjectId(id);
       setNotice(null);
+    }).catch((e: unknown) => {
+      setNotice(e instanceof Error ? e.message : "Could not open run graph.");
     });
   }, []);
 
