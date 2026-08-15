@@ -68,3 +68,4 @@ data/graph_library/assets.json
 /docs/locales/**/*.mo
 .diff-worktrees/
 data/runtime/
+data/runs/

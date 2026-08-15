@@ -13,7 +13,8 @@ def _ndjson_events(response_text: str) -> list[dict[str, object]]:
     return [json.loads(line) for line in response_text.splitlines() if line.strip()]
 
 
-def test_post_train_streams_real_cpu_training_result() -> None:
+def test_post_train_streams_real_cpu_training_result(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("COMFYRESEARCH_RUNS_DIR", str(tmp_path))
     response = TestClient(app).post("/api/train", json=minimal_cpu_train_request())
 
     assert response.status_code == 200
@@ -35,7 +36,8 @@ def test_post_train_streams_real_cpu_training_result() -> None:
     )
 
 
-def test_post_train_rejects_invalid_graph_before_streaming() -> None:
+def test_post_train_rejects_invalid_graph_before_streaming(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("COMFYRESEARCH_RUNS_DIR", str(tmp_path))
     response = TestClient(app).post(
         "/api/train",
         json={
