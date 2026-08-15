@@ -5,7 +5,16 @@ import logging
 from typing import Any, Iterator
 
 from comfy_research.engine.runs import run_index, run_store
-from comfy_research.schemas.run_record import RunRecord, TERMINAL_STATUSES, now_ms
+from comfy_research.schemas.graph import GraphDocument
+from comfy_research.schemas.run_record import (
+    RunRecord,
+    TERMINAL_STATUSES,
+    flatten_hyperparams,
+    new_run_id,
+    now_ms,
+    strip_result_data,
+)
+from comfy_research.schemas.train_request import TrainRequest
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +83,30 @@ class RunWriter:
         if not self.is_terminal:
             run_store.write_results(self._record.run_id, self._tracker.snapshot())
             self.finalize("aborted")
+
+
+def build_run_record(
+    body: TrainRequest,
+    *,
+    origin: str | None = None,
+    group_id: str | None = None,
+    status: str = "queued",
+) -> RunRecord:
+    nodes = strip_result_data(body.nodes)
+    trainer = next((n for n in body.nodes if n.id == body.trainer_node_id), None)
+    device = str((trainer.data or {}).get("computeDevice", "")) if trainer else ""
+    return RunRecord(
+        run_id=new_run_id(),
+        origin=origin or body.run_origin,
+        group_id=group_id if group_id is not None else body.run_group_id,
+        parent_id=body.run_parent_id,
+        status=status,
+        created_at=now_ms(),
+        trainer_node_id=body.trainer_node_id,
+        device=device,
+        graph=GraphDocument(version=1, nodes=nodes, edges=body.edges),
+        hyperparams=flatten_hyperparams(body.nodes),
+    )
 
 
 def capture_events(events: Iterator[dict], writer: RunWriter) -> Iterator[dict]:

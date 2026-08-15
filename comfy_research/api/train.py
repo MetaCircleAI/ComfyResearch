@@ -19,6 +19,7 @@ from comfy_research.engine.runs.ai4science_alias import remap_ai4science_node_ty
 from comfy_research.engine.crl.crl_run import iter_crl_events_from_context, prepare_crl_run
 from comfy_research.engine.runs.cuda_devices import list_local_cuda_devices
 from comfy_research.engine.runs.trainer_run import iter_trainer_events_from_context, prepare_trainer_run
+from comfy_research.engine.runs.run_writer import RunWriter, build_run_record, capture_events
 from comfy_research.schemas.graph import NodeKind
 from comfy_research.config.remote_train_config import (
     RemoteTrainConfig,
@@ -412,7 +413,18 @@ def post_train(body: TrainRequest) -> StreamingResponse:
                 set_last_validation_result(False, str(exc))
                 yield _ndjson_encode({"type": "error", "detail": str(exc)})
                 return
-            yield from iter_remote_train_stdout_lines(body, config=cfg_holder["cfg"])
+            writer = RunWriter(build_run_record(body))
+            yield _ndjson_encode({"type": "run_registered", "run_id": writer.record.run_id})
+            writer.mark_running()
+            try:
+                for raw in iter_remote_train_stdout_lines(body, config=cfg_holder["cfg"]):
+                    try:
+                        writer.on_event(json.loads(raw.decode("utf-8")))
+                    except Exception:
+                        pass  # unparseable remote line: forward but don't capture
+                    yield raw
+            finally:
+                writer.finalize_disconnect()
 
         return StreamingResponse(
             generate_remote(),
@@ -452,8 +464,11 @@ def post_train(body: TrainRequest) -> StreamingResponse:
         hessian_oversized_policy=body.hessian_oversized_policy,
     )
 
+    writer = RunWriter(build_run_record(body))
+
     def generate():
-        for event in iter_trainer_events_from_context(ctx):
+        yield _ndjson_encode({"type": "run_registered", "run_id": writer.record.run_id})
+        for event in capture_events(iter_trainer_events_from_context(ctx), writer):
             yield _ndjson_encode(event)
 
     return StreamingResponse(
