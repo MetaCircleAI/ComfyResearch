@@ -123,6 +123,11 @@ class RunWorkerPool:
             writer.finalize("failed", error_detail=f"{type(exc).__name__}: {exc}")
         finally:
             self._dispatch_next(body.trainer_node_id)
+            try:
+                from comfy_research.engine.runs.run_gc import run_gc_once
+                run_gc_once()
+            except Exception:
+                logger.warning("post-run GC failed", exc_info=True)
 
     def _dispatch_next(self, trainer_id: str) -> None:
         with self._lock:
@@ -172,7 +177,8 @@ def get_worker_pool() -> RunWorkerPool:
     global _pool
     with _pool_lock:
         if _pool is None:
-            _pool = RunWorkerPool()
+            from comfy_research.engine.runs.run_gc import load_gc_config
+            _pool = RunWorkerPool(slots=load_gc_config()["worker_slots"])
         return _pool
 
 

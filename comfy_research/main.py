@@ -89,6 +89,8 @@ async def _lifespan(_: FastAPI):
     try:
         from comfy_research.engine.runs.run_index import reconcile_stale_running
         reconcile_stale_running()
+        from comfy_research.engine.runs.run_gc import run_gc_once
+        run_gc_once()
     except Exception:  # never block startup on store recovery
         logging.getLogger(__name__).warning("run store reconciliation failed", exc_info=True)
     yield
