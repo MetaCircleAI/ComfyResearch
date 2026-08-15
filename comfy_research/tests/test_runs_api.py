@@ -86,6 +86,20 @@ def test_get_missing_run_404_with_code() -> None:
     assert resp.json()["detail"]["code"] == "run_not_found"
 
 
+def test_malformed_query_params_return_structured_400() -> None:
+    client = TestClient(app)
+    resp = client.get("/api/runs", params={"limit": "abc"})
+    assert resp.status_code == 400
+    assert resp.json()["detail"]["code"] == "invalid_query_param"
+
+    resp = client.get("/api/runs", params={"since": "xyz"})
+    assert resp.status_code == 400
+    assert resp.json()["detail"]["code"] == "invalid_query_param"
+
+    resp = client.delete("/api/runs", params={"since": "xyz"})
+    assert resp.status_code == 400
+
+
 def test_delete_guards() -> None:
     client = TestClient(app)
     rid = _seed_terminal("completed")

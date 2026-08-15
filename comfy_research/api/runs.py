@@ -21,6 +21,26 @@ def _err(status: int, code: str, detail: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": code, "detail": detail})
 
 
+def _parse_float_param(p, name: str) -> float | None:
+    raw = p.get(name)
+    if not raw:
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        raise _err(400, "invalid_query_param", f"{name}={raw!r} is not a valid number.")
+
+
+def _parse_int_param(p, name: str, default: int) -> int:
+    raw = p.get(name)
+    if not raw:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        raise _err(400, "invalid_query_param", f"{name}={raw!r} is not a valid integer.")
+
+
 def _query_from_request(request: Request) -> RunQuery:
     p = request.query_params
     hyper = {k[len(_HYPERPARAM_PREFIX):]: v for k, v in p.items()
@@ -28,10 +48,10 @@ def _query_from_request(request: Request) -> RunQuery:
     ids = [s for s in (p.get("ids") or "").split(",") if s] or None
     return RunQuery(
         status=p.get("status"), origin=p.get("origin"), group_id=p.get("group_id"),
-        since_ms=float(p["since"]) if p.get("since") else None,
+        since_ms=_parse_float_param(p, "since"),
         ids=ids, hyperparams=hyper,
         order_by=p.get("order_by") or "-created_at",
-        limit=int(p.get("limit") or 100), cursor=p.get("cursor"),
+        limit=_parse_int_param(p, "limit", 100), cursor=p.get("cursor"),
     )
 
 
