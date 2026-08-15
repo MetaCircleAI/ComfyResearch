@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi import HTTPException
@@ -57,6 +58,20 @@ def test_idempotency_key_returns_same_run() -> None:
     b = get_worker_pool().submit(body, idempotency_key="k1")
     assert a.run_id == b.run_id
     _wait_terminal(a.run_id)
+
+
+def test_concurrent_submits_with_same_idempotency_key_single_flight(tmp_path) -> None:
+    pool = get_worker_pool()
+    body = TrainRequest.model_validate(minimal_cpu_train_request())
+    n = 4
+    with ThreadPoolExecutor(max_workers=n) as tpe:
+        futures = [tpe.submit(pool.submit, body, "concurrent-key") for _ in range(n)]
+        records = [f.result(timeout=30.0) for f in futures]
+    run_ids = {rec.run_id for rec in records}
+    assert len(run_ids) == 1, f"expected a single run_id, got {run_ids}"
+    run_id = next(iter(run_ids))
+    assert _wait_terminal(run_id) == "completed"
+    assert list(tmp_path.glob("run-*")) == [tmp_path / run_id]
 
 
 def test_same_trainer_runs_serialize() -> None:

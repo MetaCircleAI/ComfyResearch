@@ -38,6 +38,7 @@ class RunWorkerPool:
         self._waiting: dict[str, deque[str]] = {}  # trainer_node_id -> queued run_ids (FIFO)
         self._writers: dict[str, RunWriter] = {}
         self._idempotency: dict[str, str] = {}
+        self._idempotency_inflight: dict[str, threading.Event] = {}
         self._records: dict[str, TrainRequest] = {}
 
     def submit(self, body: TrainRequest, idempotency_key: str | None = None):
@@ -46,33 +47,58 @@ class RunWorkerPool:
                 "code": "remote_not_supported",
                 "detail": "Async submit runs locally only; use streaming POST /api/train for remote GPU runs.",
             })
-        with self._lock:
-            if idempotency_key and idempotency_key in self._idempotency:
-                run_id = self._idempotency[idempotency_key]
-                return self._writers[run_id].record
-        mapped = remap_ai4science_node_types(body.nodes)
-        prepare_trainer_run(
-            mapped, body.edges, body.trainer_node_id,
-            resume=body.resume,
-            hessian_oversized_policy=body.hessian_oversized_policy,
-            validate_only=True,
-        )
-        writer = RunWriter(build_run_record(body))
-        run_id = writer.record.run_id
-        trainer_id = body.trainer_node_id
-        with self._lock:
-            self._writers[run_id] = writer
-            self._records[run_id] = body
-            if idempotency_key:
-                self._idempotency[idempotency_key] = run_id
-            if trainer_id in self._active:
-                # Same trainer already executing: wait in FIFO (no thread blocked),
-                # because the train_control registry is a single slot per trainer id.
-                self._waiting.setdefault(trainer_id, deque()).append(run_id)
-                return writer.record
-            self._active[trainer_id] = run_id
-        self._executor.submit(self._execute, run_id)
-        return writer.record
+        reserved = False
+        if idempotency_key:
+            # Single-flight: only the caller that wins the reservation does the
+            # prepare/RunWriter work; concurrent same-key callers wait for it and
+            # then return its record, instead of each racing to persist their own run.
+            while True:
+                with self._lock:
+                    if idempotency_key in self._idempotency:
+                        run_id = self._idempotency[idempotency_key]
+                        return self._writers[run_id].record
+                    event = self._idempotency_inflight.get(idempotency_key)
+                    if event is None:
+                        self._idempotency_inflight[idempotency_key] = threading.Event()
+                        reserved = True
+                        break
+                event.wait()  # outside the lock; re-check self._idempotency once released
+        try:
+            mapped = remap_ai4science_node_types(body.nodes)
+            prepare_trainer_run(
+                mapped, body.edges, body.trainer_node_id,
+                resume=body.resume,
+                hessian_oversized_policy=body.hessian_oversized_policy,
+                validate_only=True,
+            )
+            writer = RunWriter(build_run_record(body))
+            run_id = writer.record.run_id
+            trainer_id = body.trainer_node_id
+            submit_now = False
+            with self._lock:
+                self._writers[run_id] = writer
+                self._records[run_id] = body
+                if idempotency_key:
+                    self._idempotency[idempotency_key] = run_id
+                if trainer_id in self._active:
+                    # Same trainer already executing: wait in FIFO (no thread blocked),
+                    # because the train_control registry is a single slot per trainer id.
+                    self._waiting.setdefault(trainer_id, deque()).append(run_id)
+                else:
+                    self._active[trainer_id] = run_id
+                    submit_now = True
+            if submit_now:
+                self._executor.submit(self._execute, run_id)
+            return writer.record
+        finally:
+            if reserved:
+                # Release the reservation (success or failure) so a waiting caller
+                # either sees the persisted record or gets to retry itself — a
+                # validation failure must not leave a poisoned reservation.
+                with self._lock:
+                    event = self._idempotency_inflight.pop(idempotency_key, None)
+                if event is not None:
+                    event.set()
 
     def _execute(self, run_id: str) -> None:
         with self._lock:
