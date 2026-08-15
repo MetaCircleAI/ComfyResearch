@@ -21,8 +21,10 @@ from comfy_research.engine.runs.train_sweep import (
     _parse_data_path,
     _trainer_training_steps_override,
 )
+from comfy_research.engine.runs.run_writer import RunWriter, build_run_record, capture_events
 from comfy_research.engine.runs.trainer_run import iter_trainer_events_from_context, prepare_trainer_run
 from comfy_research.schemas.graph import Edge, Node
+from comfy_research.schemas.train_request import TrainRequest
 
 MAX_COORDINATE_DESCENT_ROUNDS = 24
 MAX_AXIS_VALUES = 128
@@ -210,6 +212,7 @@ def _run_train_once(
     edges: list[Edge],
     trainer_node_id: str,
     training_steps_override: int | None,
+    group_id: str,
 ) -> tuple[dict[str, Any] | None, str | None]:
     nodes_p = _trainer_training_steps_override(nodes, trainer_node_id, training_steps_override)
     try:
@@ -225,14 +228,23 @@ def _run_train_once(
         return None, d if isinstance(d, str) else str(d)
     except Exception as e:
         return None, str(e)
-    for ev in iter_trainer_events_from_context(ctx):
+    inner_req = TrainRequest(trainer_node_id=trainer_node_id, nodes=nodes_p, edges=edges)
+    inner_writer = RunWriter(build_run_record(inner_req, origin="sweep", group_id=group_id))
+    event_iter = capture_events(iter_trainer_events_from_context(ctx), inner_writer)
+    result: tuple[dict[str, Any] | None, str | None] = (None, "no_complete_event")
+    for ev in event_iter:
         if ev.get("type") == "complete":
-            return ev, None
+            result = (ev, None)
+            break
         if ev.get("type") == "aborted":
-            return None, "training_aborted"
+            result = (None, "training_aborted")
+            break
         if ev.get("type") == "paused":
-            return None, "training_paused_not_supported_in_tuning"
-    return None, "no_complete_event"
+            result = (None, "training_paused_not_supported_in_tuning")
+            break
+    if hasattr(event_iter, "close"):
+        event_iter.close()
+    return result
 
 
 def _is_better(a: tuple[float, float, float], b: tuple[float, float, float] | None) -> bool:
@@ -303,6 +315,7 @@ def iter_coordinate_descent_events(body: TrainCoordinateDescentRequest) -> Itera
             body.edges,
             body.trainer_node_id,
             body.training_steps_override,
+            session_id,
         )
         eval_index += 1
         yield {
@@ -358,7 +371,18 @@ def iter_coordinate_descent_events(body: TrainCoordinateDescentRequest) -> Itera
                             resume=None,
                             hessian_oversized_policy="skip",
                         )
-                        for ev in iter_trainer_events_from_context(ctx):
+                        inner_req = TrainRequest(
+                            trainer_node_id=body.trainer_node_id,
+                            nodes=nodes_p,
+                            edges=body.edges,
+                        )
+                        inner_writer = RunWriter(
+                            build_run_record(inner_req, origin="sweep", group_id=session_id)
+                        )
+                        event_iter = capture_events(
+                            iter_trainer_events_from_context(ctx), inner_writer
+                        )
+                        for ev in event_iter:
                             if ev.get("type") == "complete":
                                 complete = ev
                                 break
@@ -368,6 +392,8 @@ def iter_coordinate_descent_events(body: TrainCoordinateDescentRequest) -> Itera
                             if ev.get("type") == "paused":
                                 err = "training_paused_not_supported_in_tuning"
                                 break
+                        if hasattr(event_iter, "close"):
+                            event_iter.close()
                         if err is None and complete is None:
                             err = "no_complete_event"
                         if err is None and complete is not None:
