@@ -66,6 +66,94 @@ limit is exceeded.
 Template IDs must be non-empty and cannot contain slash, backslash, or a
 leading dot when used as canonical filenames.
 
+## Run store (`data/runs/`)
+
+Each training run started through `POST /api/train` or `POST /api/runs` gets
+its own directory, keyed by `run_id`:
+
+```
+data/runs/
+  {run_id}/
+    run.json          # RunRecord: metadata, graph config snapshot, hyperparams
+    metrics.ndjson     # append-only per-step metric rows
+    results.json       # terminal snapshot (complete/paused payload, or last
+                        # known snapshot on abort/failure/crash)
+  config.json           # GC configuration (see the Runs API reference)
+  index.db               # rebuildable read index (see below)
+```
+
+`run.json` is written atomically (`write_run_record`) on every status
+transition. `metrics.ndjson` is append-only: each line is one delta row
+(`{"idx", "loss", ...}`), covering only the metric indices not already
+written, so appends stay O(1) instead of re-writing the whole cumulative
+history on every event. `results.json` is written once, at the run's terminal
+event.
+
+### Metrics authority rule
+
+`results.json` wins over `metrics.ndjson` whenever it is present:
+`load_series()` returns `results.json`'s content if the file exists and
+parses, otherwise it rebuilds the series (`loss_history`,
+`test_loss_history`, `reg_loss_history`, `step_ticks`, `epoch_ticks`) from
+`metrics.ndjson`. `GET /api/runs/{run_id}/metrics` reports which source won
+as `"source": "results" | "ndjson"`. This is the single rule used everywhere
+a run's metrics are read — the API, index rebuild, and stale-run
+reconciliation all call the same `load_series()` function, so they never
+disagree about which file is authoritative.
+
+### `index.db` is rebuildable, never authoritative
+
+`data/runs/index.db` is a SQLite index over the fields needed to list,
+filter, and sort runs quickly. It is derived entirely from the `run.json` and
+metrics files in each run directory and can be regenerated at any time by
+replaying `data/runs/run-*/run.json` (`rebuild_index()`). If it is missing,
+corrupted, or out of sync, the fix is to delete it and let it rebuild — never
+hand-edit `index.db` directly, since any edit not reflected in the
+corresponding `run.json` is silently discarded the next time the index is
+rebuilt. A `run.json` that fails to parse is not skipped during rebuild: it
+is indexed with a synthetic `unreadable` status so it stays visible (and
+deletable) instead of disappearing from listings.
+
+### What is never persisted
+
+The run store keeps only training-loop metrics and lightweight metadata. The
+following are stripped before anything is written to `data/runs/`:
+
+- **Checkpoints** — `checkpoint_b64` (and remote's `memoryCheckpoint_b64`)
+  are never written to `run.json`, `metrics.ndjson`, or `results.json`.
+- **Rendered images** — `plot_png_base64` and related preview/plot PNG
+  payloads.
+- **Embedding and attention histories** — `observable_embedding_histories`,
+  `observable_attention_slice_histories`, and per-node
+  `embeddingHistory`/`attentionMapFrames` UI blobs.
+- Other UI-only result fields the frontend stashes on node `data` (loss/test
+  histories, tick arrays, run summaries, last-error text — the full list is
+  `RUN_RESULT_DATA_KEYS` in `comfy_research/schemas/run_record.py`) are
+  stripped from the graph snapshot stored in `run.json` (`strip_result_data`)
+  and from `results.json` (`_RESULT_STRIP_KEYS` in
+  `comfy_research/engine/runs/run_store.py`).
+
+`run.json` stores a config-only graph snapshot: node `data` with these
+result/UI keys removed, so the run's inputs are reproducible without
+carrying the run's outputs back into the graph document.
+
+### `paused` is terminal in the run store
+
+`paused` is one of the run store's terminal statuses (`TERMINAL_STATUSES`
+includes it alongside `completed`, `failed`, `aborted`, and `crashed`) — a
+paused run will not accept further metric events and is eligible for
+deletion like any other finished run. Resuming a paused run does not reopen
+it: the client submits a **new** run whose `TrainRequest.resume` carries the
+checkpoint state from the `paused` event, and whose `run_parent_id` is set to
+the paused run's `run_id`. The new run's `RunRecord.parent_id` records that
+link, so a resume chain can be traced back through `parent_id` without the
+store ever mutating a terminal run in place.
+
+Source: `comfy_research/engine/runs/run_store.py`,
+`comfy_research/engine/runs/run_index.py`,
+`comfy_research/schemas/run_record.py`. Route contracts:
+[Runs API](runs-api.md).
+
 ## Export tiers
 
 | Tier | Filtering contract |

@@ -42,6 +42,18 @@ the supported stable workflow surface documented here.
 state, and optional `hessian_oversized_policy` (`skip` or `force`). Nodes and
 edges are validated using the graph schema before the run is prepared.
 
+`TrainRequest` also carries the run store's provenance fields, all optional:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `run_origin` | `human`, `agent`, or `sweep` | Default `human`. Determines which runs the agent-origin GC sweep and `origin` query filters see; see [Runs API](runs-api.md). |
+| `run_group_id` | string or `null` | Groups related runs (e.g. a sweep's inner runs) for `GET /api/runs/groups` and the `group_id` query filter. |
+| `run_parent_id` | string or `null` | Set when this run resumes a `paused` run; becomes the new `RunRecord.parent_id`, linking a resume chain back to the run it resumed. See [Data contracts](data-contracts.md). |
+
+These fields are only meaningful when the run is captured into the run
+store — every `POST /api/train` request (local and remote) and every
+`POST /api/runs` submission builds a `RunRecord` from them.
+
 ## NDJSON response
 
 `POST /api/train` returns `application/x-ndjson`. Each line is a complete JSON
@@ -50,6 +62,7 @@ response as one JSON document.
 
 | Event type | Meaning and stable fields |
 | --- | --- |
+| `run_registered` | First event of the stream (local and remote), with `run_id`. The run has been persisted to the run store (`data/runs/{run_id}/`) and can be queried through the [Runs API](runs-api.md) while streaming continues. Not emitted for CRL trainer runs, which are not captured into the run store. |
 | `progress` | Run position with `step` and `total` |
 | `phase` | Remote bootstrap or execution phase with `phase` and `message` |
 | `complete` | Terminal success with checkpoint, loss histories, ticks, visualization targets, and Observable updates |
@@ -60,10 +73,11 @@ response as one JSON document.
 Non-finite numeric values are converted to JSON `null` before encoding so each
 line remains valid RFC 8259 JSON.
 
-For a normal local run the documented sequence begins with one or more
-`progress` events and ends in `complete`, `paused`, or `aborted`. Remote runs
-can emit `phase` before training and can terminate with `error` if the SSH
-process fails without another terminal event.
+For a normal local run the documented sequence begins with `run_registered`,
+then one or more `progress` events, and ends in `complete`, `paused`, or
+`aborted`. Remote runs emit `run_registered` after bootstrap and validation
+succeed, can emit `phase` before training, and can terminate with `error` if
+the SSH process fails without another terminal event.
 
 ## Sweep routes
 
