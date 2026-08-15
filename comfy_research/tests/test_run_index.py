@@ -121,3 +121,55 @@ def test_group_summary_and_delete(tmp_path, monkeypatch) -> None:
     run_index.delete_rows([a.run_id, b.run_id])
     rows, _ = run_index.query_runs(RunQuery(group_id="g1"))
     assert rows == []
+
+
+def test_cursor_pagination_with_nulls(tmp_path, monkeypatch) -> None:
+    """Test cursor pagination with NULL values in order-by column.
+
+    Regression test for crash when cursor ends on row with NULL order key.
+    Ensures no dropped or duplicated rows across pages.
+    """
+    _seed(monkeypatch, tmp_path)
+    # Create 3 runs with NULL final_loss and 2 with values
+    null_runs = []
+    for _ in range(3):
+        r = _record(status="completed")
+        run_store.write_run_record(r)
+        run_index.upsert_run(r, summary={"final_loss": None, "final_test_loss": None,
+                                        "best_test_loss": None, "steps_completed": 0})
+        null_runs.append(r.run_id)
+
+    value_runs = []
+    for i, loss in enumerate([0.5, 0.1]):
+        r = _record(status="completed")
+        run_store.write_run_record(r)
+        run_index.upsert_run(r, summary={"final_loss": loss, "final_test_loss": None,
+                                        "best_test_loss": None, "steps_completed": 1})
+        value_runs.append(r.run_id)
+
+    all_runs = value_runs + null_runs
+
+    # Query with order_by final_loss (descending), paginate with limit=2
+    page1, cur1 = run_index.query_runs(RunQuery(order_by="-final_loss", limit=2))
+    page2, cur2 = run_index.query_runs(RunQuery(order_by="-final_loss", limit=2, cursor=cur1))
+    page3, cur3 = run_index.query_runs(RunQuery(order_by="-final_loss", limit=2, cursor=cur2))
+
+    # Collect all pages
+    pages = [page1, page2, page3]
+    all_pages = []
+    for p in pages:
+        all_pages.extend([r["run_id"] for r in p])
+
+    # Assertions
+    assert len(all_pages) == 5, f"Expected 5 rows, got {len(all_pages)}"
+    assert sorted(all_pages) == sorted(all_runs), f"Mismatch in collected rows"
+    assert len(set(all_pages)) == len(all_pages), "Duplicate rows found across pages"
+
+    # Verify NULL rows come after non-NULL ones (DESC sort means high to low, NULLs last)
+    flat_rows = page1 + page2 + page3
+    non_null_indices = [i for i, r in enumerate(flat_rows) if r["final_loss"] is not None]
+    null_indices = [i for i, r in enumerate(flat_rows) if r["final_loss"] is None]
+
+    if non_null_indices and null_indices:
+        assert max(non_null_indices) < min(null_indices), \
+            "NULL rows should come after non-NULL rows (NULLS LAST)"

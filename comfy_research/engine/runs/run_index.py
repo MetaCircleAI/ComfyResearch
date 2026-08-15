@@ -118,21 +118,39 @@ def query_runs(q: RunQuery) -> tuple[list[dict], str | None]:
     for hk, hv in q.hyperparams.items():
         where.append("CAST(json_extract(hyperparams_json, ?) AS TEXT)=?")
         params.extend([f'$."{hk}"', hv])
+
+    # Handle cursor pagination with NULL-safe keyset ordering
     if q.cursor:
-        cv, cid = q.cursor.rsplit(":", 1)
-        op = "<" if direction == "DESC" else ">"
-        where.append(f"({key} {op} ? OR ({key} = ? AND run_id {op} ?))")
-        params.extend([float(cv), float(cv), cid])
+        if q.cursor.startswith("n:"):  # NULL key cursor
+            cid = q.cursor[2:]
+            op = "<" if direction == "DESC" else ">"
+            where.append(f"{key} IS NULL AND run_id {op} ?")
+            params.append(cid)
+        else:  # Non-NULL key cursor (format "v:<value>:<run_id>")
+            parts = q.cursor.rsplit(":", 1)
+            cv_str = parts[0][2:]  # Remove "v:" prefix
+            cid = parts[1]
+            cv = float(cv_str)
+            op = "<" if direction == "DESC" else ">"
+            where.append(f"({key} {op} ? OR ({key} = ? AND run_id {op} ?) OR {key} IS NULL)")
+            params.extend([cv, cv, cid])
+
+    # Portable NULL ordering: ({key} IS NULL) ASC sorts 0 for non-NULL, 1 for NULL (NULLs last)
     sql = (f"SELECT {','.join(_COLUMNS)} FROM runs WHERE {' AND '.join(where)} "
-           f"ORDER BY {key} {direction} NULLS LAST, run_id {direction} LIMIT ?")
+           f"ORDER BY ({key} IS NULL) ASC, {key} {direction}, run_id {direction} LIMIT ?")
     limit = max(1, min(int(q.limit), 500))
     with _connect() as conn:
         rows = [_row_to_dict(r) for r in conn.execute(sql, [*params, limit + 1])]
+
     next_cursor = None
     if len(rows) > limit:
         rows = rows[:limit]
         last = rows[-1]
-        next_cursor = f"{last[key]}:{last['run_id']}"
+        # Encode cursor: "n:<run_id>" for NULL key, "v:<value>:<run_id>" for non-NULL
+        if last[key] is None:
+            next_cursor = f"n:{last['run_id']}"
+        else:
+            next_cursor = f"v:{last[key]}:{last['run_id']}"
     return rows, next_cursor
 
 
