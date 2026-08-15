@@ -102,7 +102,11 @@ export function RunsPanel({
                     <span>{row.final_loss != null ? row.final_loss.toPrecision(3) : "—"}</span>
                     {TERMINAL_DELETABLE.has(row.status) ? (
                       <button type="button" aria-label={`Delete ${row.run_id}`}
-                        onClick={() => { void deleteRun(row.run_id).then(load); }}>
+                        onClick={() => {
+                          void deleteRun(row.run_id)
+                            .then(load)
+                            .catch((e: Error) => setError(e.message));
+                        }}>
                         ✕
                       </button>
                     ) : null}

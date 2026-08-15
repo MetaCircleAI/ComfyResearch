@@ -51,3 +51,40 @@ test("renders run rows grouped, sweep group collapsed by default", async () => {
   expect(host.textContent).toContain("run-bbb");
   await act(async () => { root.unmount(); });
 });
+
+test("surfaces an error and keeps the row when deleting a run fails", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.method === "DELETE") {
+      return {
+        ok: false,
+        status: 500,
+        statusText: "Internal Server Error",
+        text: async () => "boom",
+        json: async () => ({}),
+      };
+    }
+    return { ok: true, json: async () => RUNS };
+  }) as unknown as typeof fetch);
+
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(<RunsPanel onOpenRunGraph={() => {}} />);
+  });
+  await act(async () => { await Promise.resolve(); });
+
+  const deleteBtn = host.querySelector<HTMLButtonElement>('[aria-label="Delete run-aaa"]');
+  expect(deleteBtn).not.toBeNull();
+  await act(async () => {
+    deleteBtn!.click();
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+
+  const errorEl = host.querySelector(".cr-runs-panel__error");
+  expect(errorEl).not.toBeNull();
+  expect(errorEl!.textContent).toContain("boom");
+  // the row must still be present since the delete failed
+  expect(host.textContent).toContain("run-aaa");
+
+  await act(async () => { root.unmount(); });
+});
