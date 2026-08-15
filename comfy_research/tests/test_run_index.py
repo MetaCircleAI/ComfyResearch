@@ -108,6 +108,81 @@ def test_reconcile_stale_running(tmp_path, monkeypatch) -> None:
     assert rows[0]["status"] == "running"
 
 
+def test_reconcile_all_active_on_startup_ignores_heartbeat_age(tmp_path, monkeypatch) -> None:
+    """A crash where the heartbeat was <60s old must still be reconciled at startup:
+    reconcile_stale_running()'s default timeout would miss it (regression coverage for
+    that gap), reconcile_all_active_on_startup() must not."""
+    _seed(monkeypatch, tmp_path)
+    running_fresh_heartbeat = _record(status="running")
+    run_store.write_run_record(running_fresh_heartbeat)
+    run_index.upsert_run(running_fresh_heartbeat)
+    run_index.touch_heartbeat(running_fresh_heartbeat.run_id, now_ms())  # 0s old
+
+    queued_no_heartbeat = _record(status="queued")
+    run_store.write_run_record(queued_no_heartbeat)
+    run_index.upsert_run(queued_no_heartbeat)
+
+    already_done = _record(status="completed")
+    run_store.write_run_record(already_done)
+    run_index.upsert_run(already_done)
+
+    # The default-timeout path would NOT catch the fresh-heartbeat run: this is the bug
+    # reconcile_all_active_on_startup() exists to close.
+    assert run_index.reconcile_stale_running() == []
+
+    crashed = run_index.reconcile_all_active_on_startup()
+    assert set(crashed) == {running_fresh_heartbeat.run_id, queued_no_heartbeat.run_id}
+    assert run_store.read_run_record(running_fresh_heartbeat.run_id).status == "crashed"
+    assert run_store.read_run_record(queued_no_heartbeat.run_id).status == "crashed"
+    assert run_store.read_run_record(already_done.run_id).status == "completed"
+
+
+def test_repair_index_if_needed_rebuilds_after_index_deleted(tmp_path, monkeypatch) -> None:
+    _seed(monkeypatch, tmp_path)
+    a = _record(status="completed")
+    b = _record(status="completed")
+    for r in (a, b):
+        run_store.write_run_record(r)
+        run_index.upsert_run(r)
+
+    run_index.index_path().unlink()
+    count = run_index.repair_index_if_needed()
+
+    assert count == 2
+    rows, _ = run_index.query_runs(RunQuery())
+    assert {r["run_id"] for r in rows} == {a.run_id, b.run_id}
+
+
+def test_repair_index_if_needed_rebuilds_corrupt_index(tmp_path, monkeypatch) -> None:
+    _seed(monkeypatch, tmp_path)
+    a = _record(status="completed")
+    run_store.write_run_record(a)
+    run_index.upsert_run(a)
+
+    # A leftover WAL/SHM sidecar from the healthy connection above would let sqlite
+    # transparently recover past a corrupted main file, masking the case this guards;
+    # drop them too so the corruption is actually unrecoverable, the way a truncated or
+    # hand-copied single index.db file would be in production.
+    for suffix in ("", "-wal", "-shm"):
+        path = run_index.index_path().with_name(run_index.index_path().name + suffix)
+        path.unlink(missing_ok=True)
+    run_index.index_path().write_bytes(b"not a sqlite file at all")
+    count = run_index.repair_index_if_needed()
+
+    assert count == 1
+    rows, _ = run_index.query_runs(RunQuery())
+    assert [r["run_id"] for r in rows] == [a.run_id]
+
+
+def test_repair_index_if_needed_is_a_noop_when_index_is_current(tmp_path, monkeypatch) -> None:
+    _seed(monkeypatch, tmp_path)
+    a = _record(status="completed")
+    run_store.write_run_record(a)
+    run_index.upsert_run(a)
+
+    assert run_index.repair_index_if_needed() is None
+
+
 def test_group_summary_and_delete(tmp_path, monkeypatch) -> None:
     _seed(monkeypatch, tmp_path)
     a = _record(status="completed", group="g1")

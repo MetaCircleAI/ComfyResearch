@@ -43,3 +43,31 @@ def test_gc_default_config_noop_under_cap(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("COMFYRESEARCH_RUNS_DIR", str(tmp_path))
     _seed("completed", "agent", 3_600_000.0)
     assert run_gc.run_gc_once() == []
+
+
+def test_gc_prunes_only_old_terminal_sweep_runs(tmp_path, monkeypatch) -> None:
+    """Sweep origin gets the same cap/grace/terminal treatment as agent origin
+    (sweeps are the highest-volume producer, one run per evaluated point)."""
+    monkeypatch.setenv("COMFYRESEARCH_RUNS_DIR", str(tmp_path))
+    (tmp_path / "config.json").write_text('{"max_runs_sweep": 2}', encoding="utf-8")
+    hour = 3_600_000.0
+    keep_human = _seed("completed", "human", 10 * hour)
+    keep_agent = _seed("completed", "agent", 10 * hour)  # unaffected by the sweep cap
+    keep_recent = _seed("completed", "sweep", 0.0)  # inside grace period
+    keep_running = _seed("running", "sweep", 5 * hour)
+    newest = _seed("completed", "sweep", 1 * hour)
+    older = _seed("completed", "sweep", 2 * hour)
+    oldest = _seed("completed", "sweep", 3 * hour)
+
+    pruned = run_gc.run_gc_once()
+    assert set(pruned) == {older, oldest}
+    for rid in (keep_human, keep_agent, keep_recent, keep_running, newest):
+        assert run_store.read_run_record(rid) is not None
+    for rid in pruned:
+        assert run_store.read_run_record(rid) is None
+
+
+def test_gc_sweep_default_config_noop_under_cap(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("COMFYRESEARCH_RUNS_DIR", str(tmp_path))
+    _seed("completed", "sweep", 3_600_000.0)
+    assert run_gc.run_gc_once() == []

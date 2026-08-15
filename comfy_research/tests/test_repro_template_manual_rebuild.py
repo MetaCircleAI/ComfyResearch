@@ -156,8 +156,9 @@ def test_fig1_rebuild_cyclic_nodes_via_graph_api_shape() -> None:
     assert ctx_clr.training_steps == 105600
 
 
-def test_post_train_accepts_rebuilt_fig1_graph_body() -> None:
+def test_post_train_accepts_rebuilt_fig1_graph_body(tmp_path, monkeypatch) -> None:
     """POST /api/train with rebuilt graph: request validates; prepare runs validate_only via patch."""
+    monkeypatch.setenv("COMFYRESEARCH_RUNS_DIR", str(tmp_path))
     nodes, edges = _load_fig1()
     nodes, edges, ids = _strip_cyclic_schedules(nodes, edges)
     cbs_id = _add_node(nodes, type_="cyclic_batch_schedule", data=dict(_CBS_DEFAULTS), position={"x": 1, "y": 1})

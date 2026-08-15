@@ -124,3 +124,52 @@ def test_bulk_delete_by_group() -> None:
     _seed_terminal("aborted", group="g2")
     resp = client.delete("/api/runs", params={"group_id": "g2"})
     assert resp.json()["deleted"] == 2
+
+
+def test_path_traversal_shaped_run_id_never_500s() -> None:
+    client = TestClient(app)
+    # Percent-encoded "../x": must never surface an unstructured 500, however the
+    # router ends up matching (or failing to match, i.e. 404) the encoded segment.
+    for path in ("/api/runs/..%2Fx", "/api/runs/..%2Fx/metrics"):
+        resp = client.get(path)
+        assert resp.status_code in (400, 404), (path, resp.status_code, resp.text)
+        if resp.status_code == 400:
+            assert resp.json()["detail"]["code"] == "invalid_run_id"
+    resp = client.post("/api/runs/..%2Fx/abort")
+    assert resp.status_code in (400, 404), resp.text
+
+
+def test_malformed_run_id_path_param_returns_400_not_500() -> None:
+    client = TestClient(app)
+    # Backslash survives routing as a single path segment (unlike "/"), so this
+    # reliably reaches the handler and exercises _validate_run_id directly.
+    resp = client.get("/api/runs/..\\escape")
+    assert resp.status_code == 400
+    assert resp.json()["detail"]["code"] == "invalid_run_id"
+
+    resp = client.get("/api/runs/.hidden")
+    assert resp.status_code == 400
+    assert resp.json()["detail"]["code"] == "invalid_run_id"
+
+    resp = client.post("/api/runs/..\\escape/abort")
+    assert resp.status_code == 400
+    assert resp.json()["detail"]["code"] == "invalid_run_id"
+
+    resp = client.delete("/api/runs/..\\escape")
+    assert resp.status_code == 400
+    assert resp.json()["detail"]["code"] == "invalid_run_id"
+
+    resp = client.get("/api/runs/..\\escape/metrics")
+    assert resp.status_code == 400
+    assert resp.json()["detail"]["code"] == "invalid_run_id"
+
+
+def test_malformed_cursor_returns_structured_400_not_500() -> None:
+    client = TestClient(app)
+    resp = client.get("/api/runs", params={"cursor": "not-a-real-cursor"})
+    assert resp.status_code == 400
+    assert resp.json()["detail"]["code"] == "invalid_cursor"
+
+    resp = client.get("/api/runs", params={"cursor": "v:not-a-number:run-abc"})
+    assert resp.status_code == 400
+    assert resp.json()["detail"]["code"] == "invalid_cursor"
