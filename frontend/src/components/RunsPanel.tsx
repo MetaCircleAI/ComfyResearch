@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { deleteRun, fetchRuns, type RunRow } from "../graph/runsApi";
+import { buildRunCompareSeries } from "../graph/runCompareOverlay";
+import { deleteRun, fetchRunMetrics, fetchRuns, type RunRow } from "../graph/runsApi";
+import { SweepVizLinePlot } from "./nodes/SweepVizLinePlot";
 
 const ACTIVE_STATUSES = new Set(["queued", "running"]);
 const POLL_MS = 3000;
@@ -33,16 +35,27 @@ function groupRuns(rows: RunRow[]): RunGroup[] {
 
 export function RunsPanel({
   onOpenRunGraph,
-  selectedRunIds,
-  onToggleSelect,
 }: {
   onOpenRunGraph: (runId: string) => void;
-  selectedRunIds?: ReadonlySet<string>;
-  onToggleSelect?: (runId: string) => void;
 }) {
   const [rows, setRows] = useState<RunRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [selectedRunIds, setSelectedRunIds] = useState<Set<string>>(new Set());
+  const [compareSeries, setCompareSeries] = useState<ReturnType<typeof buildRunCompareSeries>>([]);
+  const metricsCacheRef = useRef(new Map<string, Record<string, number[]>>());
+
+  const onToggleSelect = useCallback((runId: string) => {
+    setSelectedRunIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(runId)) {
+        next.delete(runId);
+      } else {
+        next.add(runId);
+      }
+      return next;
+    });
+  }, []);
 
   const load = useCallback(() => {
     fetchRuns({ limit: "200" })
@@ -62,6 +75,38 @@ export function RunsPanel({
   }, [anyActive, load]);
 
   const groups = useMemo(() => groupRuns(rows), [rows]);
+
+  useEffect(() => {
+    if (selectedRunIds.size === 0) {
+      setCompareSeries([]);
+      return;
+    }
+    let cancelled = false;
+    const ids = Array.from(selectedRunIds);
+    void Promise.all(
+      ids.map(async (runId) => {
+        const cached = metricsCacheRef.current.get(runId);
+        if (cached) return { runId, data: cached };
+        const res = await fetchRunMetrics(runId);
+        metricsCacheRef.current.set(runId, res.data);
+        return { runId, data: res.data };
+      }),
+    )
+      .then((results) => {
+        if (cancelled) return;
+        setCompareSeries(
+          buildRunCompareSeries(
+            results.map((r) => ({ runId: r.runId, label: r.runId, data: r.data })),
+          ),
+        );
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setError(e.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedRunIds]);
 
   return (
     <aside className="cr-nodes-panel" aria-label="Runs">
@@ -86,14 +131,12 @@ export function RunsPanel({
             {isExpanded
               ? group.rows.map((row) => (
                   <div key={row.run_id} className="cr-runs-panel__row" data-status={row.status}>
-                    {onToggleSelect ? (
-                      <input
-                        type="checkbox"
-                        checked={selectedRunIds?.has(row.run_id) ?? false}
-                        onChange={() => onToggleSelect(row.run_id)}
-                        aria-label={`Compare ${row.run_id}`}
-                      />
-                    ) : null}
+                    <input
+                      type="checkbox"
+                      checked={selectedRunIds.has(row.run_id)}
+                      onChange={() => onToggleSelect(row.run_id)}
+                      aria-label={`Compare ${row.run_id}`}
+                    />
                     <span className="cr-runs-panel__status-dot" data-status={row.status} />
                     <button type="button" onClick={() => onOpenRunGraph(row.run_id)}>
                       {row.run_id}
@@ -116,6 +159,22 @@ export function RunsPanel({
           </section>
         );
       })}
+      {selectedRunIds.size > 0 ? (
+        <section className="cr-runs-panel__compare">
+          <SweepVizLinePlot
+            chartId="runs-compare"
+            series={compareSeries}
+            xKey="step"
+            xIsNumeric
+            legendSummary={`${compareSeries.length} series`}
+            yAxisLabel="loss"
+            logScaleX={false}
+            logScaleY
+            showMarkers={false}
+            showLegendList
+          />
+        </section>
+      ) : null}
     </aside>
   );
 }
