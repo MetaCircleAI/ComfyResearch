@@ -262,6 +262,7 @@ import {
 import { ObservablePanel } from "../observables/ObservablePanel";
 import { isObservableModelNodeType } from "../observables/modelNodeTypes";
 import { researchNodeTypes } from "./nodeTypes";
+import { RunsPanel } from "./RunsPanel";
 import { migrateObservableVizNodeTypes } from "../graph/observableVizVariant";
 import {
   beginLibraryNodeDrag,
@@ -5799,6 +5800,11 @@ export function ResearchCanvas() {
     [],
   );
 
+  const openRunGraphInNewProject = useCallback((runId: string) => {
+    // TODO(Task 11): fetch the run record and open its graph in a new project tab.
+    console.warn("open run", runId);
+  }, []);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
@@ -6039,6 +6045,11 @@ export function ResearchCanvas() {
                         edges={activeCanvas.edges}
                         selectedNodeId={canvasSelectedNodeId}
                       />
+                    </div>
+                  ) : null}
+                  {railSection === "runs" ? (
+                    <div className="cr-workbench-rail-panel__slot">
+                      <RunsPanel onOpenRunGraph={openRunGraphInNewProject} />
                     </div>
                   ) : null}
                 </div>

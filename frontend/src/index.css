@@ -1556,6 +1556,37 @@ html.cr-node-over-library-delete .cr-nodes-panel::after {
   letter-spacing: 0.02em;
 }
 
+.cr-runs-panel__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.cr-runs-panel__row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.cr-runs-panel__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cr-text-4);
+}
+
+[data-status="completed"].cr-runs-panel__status-dot {
+  background: var(--cr-chart-2);
+}
+
+[data-status="failed"].cr-runs-panel__status-dot,
+[data-status="crashed"].cr-runs-panel__status-dot {
+  background: var(--cr-chart-1);
+}
+
+.cr-runs-panel__error {
+  color: var(--cr-chart-1);
+}
+
 .cr-nodes-panel__search-row {
   display: flex;
   align-items: center;

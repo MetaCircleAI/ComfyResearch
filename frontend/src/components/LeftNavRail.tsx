@@ -12,6 +12,7 @@ const primaryItems: RailItem[] = [
   { id: "nodes", label: "Nodes" },
   { id: "observables", label: "Observables" },
   { id: "templates", label: "Templates" },
+  { id: "runs", label: "Runs" },
 ];
 
 const THEME_OPTIONS: { id: CrTheme; label: string }[] = [
@@ -42,6 +43,12 @@ function RailIcon({ name }: { name: string }) {
         <svg viewBox="0 0 24 24" aria-hidden {...common}>
           <rect x="6" y="3" width="12" height="18" rx="1" />
           <path d="M9 7h6M9 11h6M9 15h4" strokeLinecap="round" />
+        </svg>
+      );
+    case "runs":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden {...common}>
+          <path d="M5 6h9M5 12h14M5 18h6" strokeLinecap="round" />
         </svg>
       );
     case "settings":
