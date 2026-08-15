@@ -26,7 +26,7 @@ executes detached from the HTTP request:
 | --- | --- |
 | Response | `202` with `{"run_id", "status"}` (`status` is `"queued"`) |
 | `Idempotency-Key` header | Optional. Repeating the same key while the first submission is in flight (or after it has been recorded) returns the same run instead of starting a second one. |
-| Remote GPU trainer | `400` with `{"code": "remote_not_supported", "detail": "..."}`. Async submit only runs locally; use the streaming `POST /api/train` for a trainer node configured with `computeDevice: "cuda"` and `remoteGpu: true`. |
+| Remote GPU trainer | `400` with `{"detail": {"code": "remote_not_supported", "detail": "..."}}` (see the error envelope section below). Async submit only runs locally; use the streaming `POST /api/train` for a trainer node configured with `computeDevice: "cuda"` and `remoteGpu: true`. |
 | Serialization | Runs submitted for the same `trainer_node_id` execute one at a time, FIFO, because the underlying trainer control registry holds one slot per trainer ID. Runs for different trainer IDs execute concurrently up to `worker_slots`. |
 
 ## Routes
@@ -38,7 +38,7 @@ executes detached from the HTTP request:
 | `GET /api/runs/groups` | Summarize runs by `group_id`: per-group status counts, best test loss, best final loss. |
 | `GET /api/runs/{run_id}` | Full run record plus a `summary` (`final_loss`, `final_test_loss`, `best_test_loss`, `steps_completed`) computed from the metrics authority. `404 run_not_found` if the run does not exist. |
 | `GET /api/runs/{run_id}/metrics` | The metrics series for one run. See below. `404 run_not_found` if the run does not exist. |
-| `POST /api/runs/{run_id}/abort` | Cooperatively abort a running or queued run. Returns `{"ok": true}` if a cancellation was issued, `{"ok": false}` if the run is not currently active (already terminal). `404 run_not_found` if the run does not exist at all. |
+| `POST /api/runs/{run_id}/abort` | Cooperatively abort a run that was submitted through `POST /api/runs` (the async worker pool). Returns `{"ok": true}` if a cancellation was issued, `{"ok": false}` if the worker pool has no active or queued entry for this ID — either because the run is already terminal, or because it was never submitted through `POST /api/runs` in the first place (e.g. it is a streaming `POST /api/train` run; the worker pool doesn't track those). `404 run_not_found` if the run does not exist at all. To abort a run started through streaming `POST /api/train`, use `POST /api/train/control` with its `trainer_node_id` instead. |
 | `DELETE /api/runs/{run_id}` | Delete one run's directory and index row. `409 run_active` if the run is not in a terminal or `unreadable` state — abort it first. `404 run_not_found` if the run does not exist. |
 | `DELETE /api/runs` | Bulk delete. Requires at least one filter; see below. Returns `{"deleted": <count>}`. |
 
@@ -83,7 +83,7 @@ queued -> running -> completed | failed | aborted | paused
 | `failed` | Errored (`error` NDJSON event, an unhandled exception during execution, or a validation failure at submit time). |
 | `aborted` | Stopped cooperatively (`POST /api/runs/{run_id}/abort`, `POST /api/train/control`, or the client disconnecting mid-stream). |
 | `paused` | Stopped with resumable state. Terminal in the run store — resuming starts a **new** run whose `TrainRequest.resume` carries the checkpoint and whose `run_parent_id` points back at this run. See [Data contracts](data-contracts.md). |
-| `crashed` | Reconciliation status. If a run stays `running` or `queued` past a heartbeat timeout (no progress event for 60 seconds) with no terminal event ever recorded — e.g. the server process died mid-run — it is marked `crashed` with `finished_at` set. This happens lazily, on index rebuild/reconciliation, not on a schedule. |
+| `crashed` | Reconciliation status. If a run stays `running` or `queued` past a heartbeat timeout (no progress event for 60 seconds) with no terminal event ever recorded — e.g. the server process died mid-run — it is marked `crashed` with `finished_at` set. This is done by `reconcile_stale_running()`, which currently only runs once, at server startup — not periodically, and not the same operation as rebuilding `index.db`. |
 | `unreadable` | Not a stored status value; a synthetic state returned by the API/index when `run.json` exists on disk but fails to parse. Unreadable runs are deletable (`DELETE /api/runs/{run_id}` and bulk delete both treat `unreadable` as eligible) so they can be cleared without hand-editing the store. |
 
 `completed`, `failed`, `aborted`, `paused`, and `crashed` are terminal — the
@@ -91,11 +91,13 @@ run store will not accept further metric events for them.
 
 ## Error envelope
 
-Every error response from `/api/runs*` is an `HTTPException` whose `detail`
-is a JSON object:
+Every error response from `/api/runs*` is a FastAPI `HTTPException`, so the
+JSON response body nests the structured error under the top-level `detail`
+key that FastAPI always wraps `HTTPException.detail` in — the response is
+`{"detail": {"code": ..., "detail": ...}}`, not a flat object:
 
 ```json
-{"code": "run_not_found", "detail": "No run 'run-xxxxxxxxxxxx'."}
+{"detail": {"code": "run_not_found", "detail": "No run 'run-xxxxxxxxxxxx'."}}
 ```
 
 | `code` | Status | When |
@@ -117,8 +119,9 @@ matched (it does not abort them).
 
 ## Garbage collection
 
-An agent-origin retention sweep (`origin=agent`) runs after every async
-submitted run finishes execution. Configuration is read from
+An agent-origin retention sweep (`origin=agent`) runs at server startup and
+again after every async-submitted run finishes execution. Configuration is
+read from
 `data/runs/config.json`; any keys not present fall back to defaults:
 
 | Key | Default | Meaning |

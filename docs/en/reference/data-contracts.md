@@ -105,22 +105,42 @@ disagree about which file is authoritative.
 
 `data/runs/index.db` is a SQLite index over the fields needed to list,
 filter, and sort runs quickly. It is derived entirely from the `run.json` and
-metrics files in each run directory and can be regenerated at any time by
-replaying `data/runs/run-*/run.json` (`rebuild_index()`). If it is missing,
-corrupted, or out of sync, the fix is to delete it and let it rebuild — never
-hand-edit `index.db` directly, since any edit not reflected in the
-corresponding `run.json` is silently discarded the next time the index is
-rebuilt. A `run.json` that fails to parse is not skipped during rebuild: it
-is indexed with a synthetic `unreadable` status so it stays visible (and
-deletable) instead of disappearing from listings.
+metrics files in each run directory, and `rebuild_index()` in
+`comfy_research/engine/runs/run_index.py` can fully regenerate it at any time
+by replaying every `data/runs/run-*/run.json`. A `run.json` that fails to
+parse is not skipped during rebuild: it is indexed with a synthetic
+`unreadable` status so it stays visible (and deletable) instead of
+disappearing from listings.
+
+`rebuild_index()` is not wired into any request path or startup hook today —
+it runs when a caller (currently the test suite) invokes it directly, not
+automatically on corruption. What does run automatically, at server startup
+(`comfy_research/main.py`'s lifespan) and after every async-submitted run
+finishes, is `reconcile_stale_running()` (marks stuck `running`/`queued` rows
+`crashed`) and the retention GC — both of which read and update the existing
+index rows, not rebuild the whole file. So deleting `index.db` today does
+**not** self-heal into a repopulated index; it leaves an empty index until
+something calls `rebuild_index()`. Never hand-edit `index.db` directly either
+way — any edit not reflected in the corresponding `run.json` is discarded the
+next time the index is rebuilt, and in the meantime it only leaves the index
+and the files it's supposed to mirror disagreeing.
 
 ### What is never persisted
 
 The run store keeps only training-loop metrics and lightweight metadata. The
 following are stripped before anything is written to `data/runs/`:
 
-- **Checkpoints** — `checkpoint_b64` (and remote's `memoryCheckpoint_b64`)
-  are never written to `run.json`, `metrics.ndjson`, or `results.json`.
+- **Checkpoints** — `checkpoint_b64` is stripped from both the graph
+  snapshot in `run.json` (`RUN_RESULT_DATA_KEYS`) and the terminal payload
+  in `results.json` (`_RESULT_STRIP_KEYS`); it never appears in
+  `metrics.ndjson` because that file only ever receives per-step metric
+  rows, not checkpoint data. `memoryCheckpoint_b64` — the `model_checkpoint`
+  node's separate memory-checkpoint field, used on both local and remote
+  runs — is a different key, stripped only from the `run.json` graph
+  snapshot (also via `RUN_RESULT_DATA_KEYS`); it is not part of
+  `_RESULT_STRIP_KEYS`, but it also never appears in the trainer's terminal
+  event payload in the first place, so it does not reach `results.json`
+  either way.
 - **Rendered images** — `plot_png_base64` and related preview/plot PNG
   payloads.
 - **Embedding and attention histories** — `observable_embedding_histories`,
