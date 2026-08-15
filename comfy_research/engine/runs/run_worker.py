@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import logging
 import threading
-from collections import deque
+from collections import OrderedDict, deque
 from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import HTTPException
 
+from comfy_research.engine.runs import run_store
 from comfy_research.engine.runs.run_writer import RunWriter, build_run_record, capture_events
 from comfy_research.engine.runs.trainer_run import (
     iter_trainer_events_from_context,
@@ -21,6 +22,7 @@ from comfy_research.schemas.train_request import TrainRequest
 logger = logging.getLogger(__name__)
 
 _DEFAULT_SLOTS = 2
+_MAX_IDEMPOTENCY_ENTRIES = 4096
 
 
 def _prefers_remote_gpu(body: TrainRequest) -> bool:
@@ -37,7 +39,11 @@ class RunWorkerPool:
         self._active: dict[str, str] = {}  # trainer_node_id -> run_id currently executing
         self._waiting: dict[str, deque[str]] = {}  # trainer_node_id -> queued run_ids (FIFO)
         self._writers: dict[str, RunWriter] = {}
-        self._idempotency: dict[str, str] = {}
+        # run_id -> TrainRequest and RunWriter are both evicted once a run finishes
+        # (see _execute's finally): TrainRequest can carry a full resume blob, and
+        # neither is bounded otherwise. Post-completion status is read from disk
+        # (run_store), not from pool state.
+        self._idempotency: OrderedDict[str, str] = OrderedDict()
         self._idempotency_inflight: dict[str, threading.Event] = {}
         self._records: dict[str, TrainRequest] = {}
 
@@ -56,7 +62,15 @@ class RunWorkerPool:
                 with self._lock:
                     if idempotency_key in self._idempotency:
                         run_id = self._idempotency[idempotency_key]
-                        return self._writers[run_id].record
+                        writer = self._writers.get(run_id)
+                        if writer is not None:
+                            return writer.record
+                        # The run already finished and was evicted from pool state;
+                        # its record still exists on disk (this is why the
+                        # idempotency mapping outlives the writer).
+                        rec = run_store.read_run_record(run_id)
+                        if rec is not None:
+                            return rec
                     event = self._idempotency_inflight.get(idempotency_key)
                     if event is None:
                         self._idempotency_inflight[idempotency_key] = threading.Event()
@@ -80,6 +94,9 @@ class RunWorkerPool:
                 self._records[run_id] = body
                 if idempotency_key:
                     self._idempotency[idempotency_key] = run_id
+                    self._idempotency.move_to_end(idempotency_key)
+                    while len(self._idempotency) > _MAX_IDEMPOTENCY_ENTRIES:
+                        self._idempotency.popitem(last=False)  # evict oldest
                 if trainer_id in self._active:
                     # Same trainer already executing: wait in FIFO (no thread blocked),
                     # because the train_control registry is a single slot per trainer id.
@@ -123,6 +140,15 @@ class RunWorkerPool:
             writer.finalize("failed", error_detail=f"{type(exc).__name__}: {exc}")
         finally:
             self._dispatch_next(body.trainer_node_id)
+            # Evict both now that the run is terminal: pool state is unbounded
+            # otherwise, and TrainRequest (self._records) can carry a full resume
+            # blob. Post-completion reads (status, metrics, idempotency replay) go
+            # through run_store instead; abort() already returns False once
+            # self._writers has no entry for run_id, which is correct here since
+            # the run is finished.
+            with self._lock:
+                self._writers.pop(run_id, None)
+                self._records.pop(run_id, None)
             try:
                 from comfy_research.engine.runs.run_gc import run_gc_once
                 run_gc_once()
@@ -158,6 +184,11 @@ class RunWorkerPool:
             if queue is not None and run_id in queue:
                 queue.remove(run_id)  # waiting run: finalize directly, no train_control signal
                 writer.finalize("aborted")
+                # This run never reaches _execute (it was still queued), so _execute's
+                # finally never runs for it: evict here too, or it would sit in pool
+                # state forever.
+                self._writers.pop(run_id, None)
+                self._records.pop(run_id, None)
                 return True
             is_running_here = self._active.get(trainer_id) == run_id
         if not is_running_here:

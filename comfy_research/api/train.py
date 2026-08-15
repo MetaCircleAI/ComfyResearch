@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import asdict
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+
+logger = logging.getLogger(__name__)
 
 from comfy_research.engine.runs.sweep_control import request_sweep_abort
 from comfy_research.engine.runs.train_coordinate_descent import (
@@ -416,12 +419,22 @@ def post_train(body: TrainRequest) -> StreamingResponse:
             writer = RunWriter(build_run_record(body))
             yield _ndjson_encode({"type": "run_registered", "run_id": writer.record.run_id})
             writer.mark_running()
+            logged_capture_error = False
             try:
                 for raw in iter_remote_train_stdout_lines(body, config=cfg_holder["cfg"]):
                     try:
                         writer.on_event(json.loads(raw.decode("utf-8")))
                     except Exception:
-                        pass  # unparseable remote line: forward but don't capture
+                        # Unparseable remote line: forward it to the client but don't
+                        # capture it into the run store. Log once per stream (not per
+                        # line) so a chatty remote process can't spam the log.
+                        if not logged_capture_error:
+                            logger.warning(
+                                "run %s: dropping unparseable remote NDJSON line(s) "
+                                "from capture (forwarding to client unchanged)",
+                                writer.record.run_id, exc_info=True,
+                            )
+                            logged_capture_error = True
                     yield raw
             finally:
                 writer.finalize_disconnect()

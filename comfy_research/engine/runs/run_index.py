@@ -212,8 +212,29 @@ def reconcile_stale_running(timeout_ms: float = 60_000) -> list[str]:
             "SELECT run_id FROM runs WHERE status IN ('running','queued') "
             "AND (last_heartbeat_at IS NULL OR last_heartbeat_at < ?)", (cutoff,)
         )]
+    return _crash_run_ids(stale)
+
+
+def reconcile_all_active_on_startup() -> list[str]:
+    """Mark every ``running``/``queued`` row ``crashed``, regardless of heartbeat age.
+
+    Call this once, at server startup, before serving traffic: nothing can
+    legitimately still be executing in a fresh process, so unlike
+    ``reconcile_stale_running()`` (which only catches rows whose heartbeat is
+    already older than its timeout) this needs no timeout at all to be correct
+    here. It closes the gap where a run's heartbeat was still fresh relative to
+    the timeout window at the moment the previous process crashed.
+    """
+    with _connect() as conn:
+        active = [r[0] for r in conn.execute(
+            "SELECT run_id FROM runs WHERE status IN ('running','queued')"
+        )]
+    return _crash_run_ids(active)
+
+
+def _crash_run_ids(run_ids: list[str]) -> list[str]:
     crashed = []
-    for run_id in stale:
+    for run_id in run_ids:
         rec = run_store.read_run_record(run_id)
         if rec is None or rec.status not in ("running", "queued"):
             continue
@@ -223,3 +244,23 @@ def reconcile_stale_running(timeout_ms: float = 60_000) -> list[str]:
         upsert_run(rec, run_store.summarize(series))
         crashed.append(run_id)
     return crashed
+
+
+def repair_index_if_needed() -> int | None:
+    """Startup self-heal for ``index.db``: rebuild it if it's corrupt, or if its row
+    count undercounts the ``run-*/run.json`` directories actually on disk (covers a
+    missing file too, since ``_connect()`` creates an empty schema for a fresh path).
+
+    Returns the count from ``rebuild_index()`` if a rebuild happened, else ``None``.
+    """
+    on_disk = sum(1 for _ in run_store.runs_root().glob("run-*/run.json"))
+    try:
+        with _connect() as conn:
+            count = conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
+    except sqlite3.DatabaseError:
+        logger.warning("run index corrupt, rebuilding", exc_info=True)
+        index_path().unlink(missing_ok=True)
+        return rebuild_index()
+    if count < on_disk:
+        return rebuild_index()
+    return None

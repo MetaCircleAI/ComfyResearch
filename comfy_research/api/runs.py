@@ -21,6 +21,16 @@ def _err(status: int, code: str, detail: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": code, "detail": detail})
 
 
+def _validate_run_id(run_id: str) -> None:
+    """Reject a malformed ``run_id`` path param (e.g. path-traversal-shaped) with a
+    structured 400 instead of letting ``run_store.run_dir``'s ``ValueError`` surface
+    as an unstructured 500 from deeper in the call stack."""
+    try:
+        run_store.run_dir(run_id)
+    except ValueError:
+        raise _err(400, "invalid_run_id", f"{run_id!r} is not a valid run ID.")
+
+
 def _parse_float_param(p, name: str) -> float | None:
     raw = p.get(name)
     if not raw:
@@ -64,7 +74,11 @@ def submit_run(body: TrainRequest,
 
 @router.get("")
 def list_runs(request: Request) -> dict:
-    rows, next_cursor = run_index.query_runs(_query_from_request(request))
+    q = _query_from_request(request)
+    try:
+        rows, next_cursor = run_index.query_runs(q)
+    except (ValueError, IndexError):
+        raise _err(400, "invalid_cursor", f"cursor {q.cursor!r} could not be parsed.")
     return {"runs": rows, "next_cursor": next_cursor}
 
 
@@ -75,6 +89,7 @@ def list_groups() -> dict:
 
 @router.get("/{run_id}")
 def get_run(run_id: str) -> dict:
+    _validate_run_id(run_id)
     rec = run_store.read_run_record(run_id)
     if rec is None:
         if (run_store.run_dir(run_id) / "run.json").exists():
@@ -87,6 +102,7 @@ def get_run(run_id: str) -> dict:
 
 @router.get("/{run_id}/metrics")
 def get_run_metrics(run_id: str, downsample: int | None = None) -> dict:
+    _validate_run_id(run_id)
     if run_store.read_run_record(run_id) is None:
         raise _err(404, "run_not_found", f"No run {run_id!r}.")
     source, data = run_store.load_series(run_id)
@@ -106,6 +122,7 @@ def get_run_metrics(run_id: str, downsample: int | None = None) -> dict:
 
 @router.post("/{run_id}/abort")
 def abort_run(run_id: str) -> dict:
+    _validate_run_id(run_id)
     ok = get_worker_pool().abort(run_id)
     if not ok:
         rec = run_store.read_run_record(run_id)
@@ -125,6 +142,7 @@ _DELETABLE_STATUSES = TERMINAL_STATUSES | {"unreadable"}
 
 @router.delete("/{run_id}")
 def delete_run(run_id: str) -> dict:
+    _validate_run_id(run_id)
     rec = run_store.read_run_record(run_id)
     if rec is None:
         if (run_store.run_dir(run_id) / "run.json").exists():

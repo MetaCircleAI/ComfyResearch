@@ -87,8 +87,19 @@ async def _lifespan(_: FastAPI):
         "For live dev, run COMFYRESEARCH_PORT=<this port> npm run dev in frontend/ and open http://127.0.0.1:5173.",
     )
     try:
-        from comfy_research.engine.runs.run_index import reconcile_stale_running
-        reconcile_stale_running()
+        from comfy_research.engine.runs.run_index import (
+            reconcile_all_active_on_startup,
+            repair_index_if_needed,
+        )
+        # Repair the index before reconciling: reconciliation reads rows from it, so a
+        # missing/corrupt/undercounted index.db must be rebuilt from data/runs/*/run.json
+        # first, or a fresh process would see (and reconcile) nothing.
+        repair_index_if_needed()
+        # Nothing can legitimately still be running in a fresh process: any row still
+        # `running`/`queued` here belongs to a run whose process died. Unlike the
+        # heartbeat-timeout check used elsewhere, this must not skip rows whose
+        # heartbeat happened to be fresh right before the crash.
+        reconcile_all_active_on_startup()
         from comfy_research.engine.runs.run_gc import run_gc_once
         run_gc_once()
     except Exception:  # never block startup on store recovery

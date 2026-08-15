@@ -69,11 +69,20 @@ def strip_result_data(nodes: list[Node]) -> list[Node]:
     return out
 
 
+_field_keys_by_type: dict[str, list[str]] | None = None
+
+
 def _declared_field_keys(node_type: str) -> list[str]:
-    for entry in load_node_manifest():
-        if entry.get("type") == node_type:
-            return [f["key"] for f in entry.get("fields", [])]
-    return []
+    global _field_keys_by_type
+    if _field_keys_by_type is None:
+        # Built once, lazily: the manifest is ~233KB, and flatten_hyperparams() calls
+        # this per node, so re-parsing it per call would make every RunRecord build
+        # O(nodes x manifest-size) instead of O(nodes).
+        _field_keys_by_type = {
+            entry.get("type"): [f["key"] for f in entry.get("fields", [])]
+            for entry in load_node_manifest()
+        }
+    return _field_keys_by_type.get(node_type, [])
 
 
 def flatten_hyperparams(nodes: list[Node]) -> dict[str, Any]:

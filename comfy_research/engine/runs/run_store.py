@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any
 
 from comfy_research.schemas.run_record import RunRecord
 from comfy_research.schemas.train_request import sanitize_train_ndjson_value
+
+logger = logging.getLogger(__name__)
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -64,15 +67,23 @@ def read_metric_rows(run_id: str) -> list[dict]:
     path = run_dir(run_id) / "metrics.ndjson"
     if not path.is_file():
         return []
+    lines = path.read_text(encoding="utf-8").splitlines()
     rows: list[dict] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    dropped = 0
+    for i, line in enumerate(lines):
         line = line.strip()
         if not line:
             continue
         try:
             rows.append(json.loads(line))
         except json.JSONDecodeError:
+            dropped = len(lines) - i
             break  # truncated tail from an interrupted append; drop it
+    if dropped:
+        logger.warning(
+            "run %s: dropped %d trailing unparseable line(s) from metrics.ndjson",
+            run_id, dropped,
+        )
     return rows
 
 
