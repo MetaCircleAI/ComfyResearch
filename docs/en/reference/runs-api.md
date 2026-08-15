@@ -16,6 +16,11 @@ is a rebuildable read index (see
 [Data contracts](data-contracts.md) for the on-disk
 layout).
 
+CRL (curriculum-reinforcement) trainer runs, submitted through streaming
+`POST /api/train` for a `crl_trainer` node, are not captured by the run store
+at all: no `run.json` is written and no run ID is returned, so these runs
+never appear in `GET /api/runs`, `GET /api/runs/{run_id}`, or the index.
+
 ## Async submit contract
 
 `POST /api/runs` accepts the same `TrainRequest` body as `POST /api/train`
@@ -37,9 +42,9 @@ executes detached from the HTTP request:
 | `GET /api/runs` | List runs. Query params below. Returns `{"runs": [...], "next_cursor"}`. |
 | `GET /api/runs/groups` | Summarize runs by `group_id`: per-group status counts, best test loss, best final loss. |
 | `GET /api/runs/{run_id}` | Full run record plus a `summary` (`final_loss`, `final_test_loss`, `best_test_loss`, `steps_completed`) computed from the metrics authority. `404 run_not_found` if the run does not exist. |
-| `GET /api/runs/{run_id}/metrics` | The metrics series for one run. See below. `404 run_not_found` if the run does not exist. |
-| `POST /api/runs/{run_id}/abort` | Cooperatively abort a run that was submitted through `POST /api/runs` (the async worker pool). Returns `{"ok": true}` if a cancellation was issued, `{"ok": false}` if the worker pool has no active or queued entry for this ID — either because the run is already terminal, or because it was never submitted through `POST /api/runs` in the first place (e.g. it is a streaming `POST /api/train` run; the worker pool doesn't track those). `404 run_not_found` if the run does not exist at all. To abort a run started through streaming `POST /api/train`, use `POST /api/train/control` with its `trainer_node_id` instead. |
-| `DELETE /api/runs/{run_id}` | Delete one run's directory and index row. `409 run_active` if the run is not in a terminal or `unreadable` state — abort it first. `404 run_not_found` if the run does not exist. |
+| `GET /api/runs/{run_id}/metrics` | The metrics series for one run. See below. `404 run_not_found` if the run does not exist, and also if it is `unreadable` (unlike `GET /api/runs/{run_id}`, this route does not special-case unreadable runs). |
+| `POST /api/runs/{run_id}/abort` | Cooperatively abort a run that was submitted through `POST /api/runs` (the async worker pool). Returns `{"ok": true}` if a cancellation was issued, `{"ok": false}` if the worker pool has no active or queued entry for this ID (either because the run is already terminal, or because it was never submitted through `POST /api/runs` in the first place, e.g. it is a streaming `POST /api/train` run; the worker pool doesn't track those). `404 run_not_found` if the run does not exist at all, and also if it is `unreadable`. To abort a run started through streaming `POST /api/train`, use `POST /api/train/control` with its `trainer_node_id` instead. |
+| `DELETE /api/runs/{run_id}` | Delete one run's directory and index row. `409 run_active` if the run is not in a terminal or `unreadable` state (abort it first). `404 run_not_found` if the run does not exist. |
 | `DELETE /api/runs` | Bulk delete. Requires at least one filter; see below. Returns `{"deleted": <count>}`. |
 
 ### List query params (`GET /api/runs`, and filters for `DELETE /api/runs`)
@@ -66,7 +71,7 @@ runs are inserted. `next_cursor` is `null` on the last page.
 | `downsample` | If set and a series is longer than this value, stride-sample it down to roughly this many points. Response includes `"downsampled": true` when any series was reduced. |
 
 Response shape: `{"source": "results" | "ndjson", "data": {...}, "downsampled": bool}`.
-`source` reports which store backed the response — see the authority rule in
+`source` reports which store backed the response; see the authority rule in
 [Data contracts](data-contracts.md).
 
 ## Status lifecycle
@@ -82,18 +87,18 @@ queued -> running -> completed | failed | aborted | paused
 | `completed` | Finished normally (`complete` NDJSON event). |
 | `failed` | Errored (`error` NDJSON event, an unhandled exception during execution, or a validation failure at submit time). |
 | `aborted` | Stopped cooperatively (`POST /api/runs/{run_id}/abort`, `POST /api/train/control`, or the client disconnecting mid-stream). |
-| `paused` | Stopped with resumable state. Terminal in the run store — resuming starts a **new** run whose `TrainRequest.resume` carries the checkpoint and whose `run_parent_id` points back at this run. See [Data contracts](data-contracts.md). |
-| `crashed` | Reconciliation status. If a run stays `running` or `queued` past a heartbeat timeout (no progress event for 60 seconds) with no terminal event ever recorded — e.g. the server process died mid-run — it is marked `crashed` with `finished_at` set. This is done by `reconcile_stale_running()`, which currently only runs once, at server startup — not periodically, and not the same operation as rebuilding `index.db`. |
+| `paused` | Stopped with resumable state. Terminal in the run store: resuming starts a **new** run whose `TrainRequest.resume` carries the checkpoint and whose `run_parent_id` points back at this run. See [Data contracts](data-contracts.md). |
+| `crashed` | Reconciliation status. Any run still `running` or `queued` at server startup is marked `crashed` with `finished_at` set (nothing can legitimately still be executing in a fresh process). During normal operation, a run that stays `running` or `queued` past a heartbeat timeout (no progress event for 60 seconds) with no terminal event ever recorded, e.g. the server process died mid-run, is also marked `crashed`. Both cases run through `reconcile_stale_running()`; it is not periodic and it is not the same operation as rebuilding `index.db`. |
 | `unreadable` | Not a stored status value; a synthetic state returned by the API/index when `run.json` exists on disk but fails to parse. Unreadable runs are deletable (`DELETE /api/runs/{run_id}` and bulk delete both treat `unreadable` as eligible) so they can be cleared without hand-editing the store. |
 
-`completed`, `failed`, `aborted`, `paused`, and `crashed` are terminal — the
+`completed`, `failed`, `aborted`, `paused`, and `crashed` are terminal: the
 run store will not accept further metric events for them.
 
 ## Error envelope
 
 Every error response from `/api/runs*` is a FastAPI `HTTPException`, so the
 JSON response body nests the structured error under the top-level `detail`
-key that FastAPI always wraps `HTTPException.detail` in — the response is
+key that FastAPI always wraps `HTTPException.detail` in: the response is
 `{"detail": {"code": ..., "detail": ...}}`, not a flat object:
 
 ```json
@@ -103,6 +108,8 @@ key that FastAPI always wraps `HTTPException.detail` in — the response is
 | `code` | Status | When |
 | --- | --- | --- |
 | `run_not_found` | 404 | The run ID does not exist. |
+| `invalid_run_id` | 400 | The `run_id` path parameter is not a well-formed run ID (e.g. it contains a path separator). |
+| `invalid_cursor` | 400 | The `cursor` query parameter on `GET /api/runs` could not be parsed. |
 | `invalid_query_param` | 400 | `since` is not a valid number, or `limit` is not a valid integer. |
 | `remote_not_supported` | 400 | `POST /api/runs` was called for a trainer node configured for remote GPU. |
 | `run_active` | 409 | `DELETE /api/runs/{run_id}` was called on a run that is not terminal or `unreadable`. |
@@ -110,7 +117,7 @@ key that FastAPI always wraps `HTTPException.detail` in — the response is
 
 ## Bulk delete filter requirement
 
-`DELETE /api/runs` refuses to run with zero filters — it always requires at
+`DELETE /api/runs` refuses to run with zero filters: it always requires at
 least one of `status`, `origin`, `group_id`, `since`, `ids`, or a
 `hyperparam.*` filter, so an empty query can never wipe the entire store.
 Given filters, it paginates through every matching row, deletes those whose
@@ -119,27 +126,37 @@ matched (it does not abort them).
 
 ## Garbage collection
 
-An agent-origin retention sweep (`origin=agent`) runs at server startup and
-again after every async-submitted run finishes execution. Configuration is
-read from
+A retention sweep for `origin=agent` and `origin=sweep` runs at server
+startup and again after every async-submitted run finishes execution.
+Configuration is read from
 `data/runs/config.json`; any keys not present fall back to defaults:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `max_runs_agent` | `2000` | Keep at most this many `agent`-origin runs (newest first); older terminal runs past this cap are eligible for pruning. |
 | `max_age_days_agent` | `None` (disabled) | If set, also prune terminal `agent`-origin runs older than this many days, even within the cap. |
+| `max_runs_sweep` | `2000` | Same cap and grace/terminal rules as `max_runs_agent`, applied to `sweep`-origin runs (the highest-volume producer, since each sweep or coordinate-descent session writes one run per evaluated point). |
 | `worker_slots` | `2` | Number of runs the async worker pool can execute concurrently (across distinct `trainer_node_id`s). Read once at process start. |
 
 Only runs that are terminal, have a recorded `finished_at`, and finished more
-than 10 minutes ago are eligible for pruning — this grace period keeps a
+than 10 minutes ago are eligible for pruning; this grace period keeps a
 just-finished run visible before GC can remove it. GC never touches
-`human` or `sweep` origin runs.
+`human` origin runs.
+
+## Known limitations
+
+The `train_control` registry that backs pause and abort signals holds one
+slot per `trainer_node_id`, not one per run. Avoid running the same graph
+concurrently through both `POST /api/runs` (the async worker pool) and a
+streaming `POST /api/train` request: if two runs share a `trainer_node_id`
+while both are active, a pause or abort signal is routed by trainer ID and
+can land on the wrong run.
 
 ## curl example
 
 Submit a minimal CPU run, poll it, then fetch its metrics. The body shape
 below is the same one used by `minimal_cpu_train_request` in the test suite
-(`comfy_research/tests/train_test_fixtures.py`) — a two-layer MLP trained for
+(`comfy_research/tests/train_test_fixtures.py`): a two-layer MLP trained for
 three steps on a tiny synthetic linear dataset.
 
 ```bash

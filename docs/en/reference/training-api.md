@@ -51,8 +51,10 @@ edges are validated using the graph schema before the run is prepared.
 | `run_parent_id` | string or `null` | Set when this run resumes a `paused` run; becomes the new `RunRecord.parent_id`, linking a resume chain back to the run it resumed. See [Data contracts](data-contracts.md). |
 
 These fields are only meaningful when the run is captured into the run
-store — every `POST /api/train` request (local and remote) and every
-`POST /api/runs` submission builds a `RunRecord` from them.
+store: every `POST /api/train` request (local and remote) and every
+`POST /api/runs` submission builds a `RunRecord` from them, except a
+`POST /api/train` request for a `crl_trainer` node, which is never captured.
+See [Runs API](runs-api.md).
 
 ## NDJSON response
 

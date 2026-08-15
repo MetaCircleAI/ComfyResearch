@@ -97,7 +97,7 @@ parses, otherwise it rebuilds the series (`loss_history`,
 `test_loss_history`, `reg_loss_history`, `step_ticks`, `epoch_ticks`) from
 `metrics.ndjson`. `GET /api/runs/{run_id}/metrics` reports which source won
 as `"source": "results" | "ndjson"`. This is the single rule used everywhere
-a run's metrics are read — the API, index rebuild, and stale-run
+a run's metrics are read: the API, index rebuild, and stale-run
 reconciliation all call the same `load_series()` function, so they never
 disagree about which file is authoritative.
 
@@ -112,42 +112,43 @@ parse is not skipped during rebuild: it is indexed with a synthetic
 `unreadable` status so it stays visible (and deletable) instead of
 disappearing from listings.
 
-`rebuild_index()` is not wired into any request path or startup hook today —
-it runs when a caller (currently the test suite) invokes it directly, not
-automatically on corruption. What does run automatically, at server startup
-(`comfy_research/main.py`'s lifespan) and after every async-submitted run
-finishes, is `reconcile_stale_running()` (marks stuck `running`/`queued` rows
-`crashed`) and the retention GC — both of which read and update the existing
-index rows, not rebuild the whole file. So deleting `index.db` today does
-**not** self-heal into a repopulated index; it leaves an empty index until
-something calls `rebuild_index()`. Never hand-edit `index.db` directly either
-way — any edit not reflected in the corresponding `run.json` is discarded the
-next time the index is rebuilt, and in the meantime it only leaves the index
-and the files it's supposed to mirror disagreeing.
+`rebuild_index()` is wired into the server startup lifespan
+(`comfy_research/main.py`), which detects two recovery cases and rebuilds
+automatically before serving traffic: a missing or corrupt `index.db` (a
+`sqlite3.DatabaseError` opening it), and an index whose row count is lower
+than the number of `run-*/run.json` directories actually on disk. It
+also runs on demand from `scripts/rebuild_run_index.py`. What runs
+automatically after every async-submitted run finishes, in addition to
+startup, is `reconcile_stale_running()` (marks stuck `running`/`queued` rows
+`crashed`) and the retention GC; both of those read and update existing index
+rows rather than rebuilding the whole file. Never hand-edit `index.db`
+directly either way: any edit not reflected in the corresponding `run.json`
+is discarded the next time the index is rebuilt, and in the meantime it only
+leaves the index and the files it's supposed to mirror disagreeing.
 
 ### What is never persisted
 
 The run store keeps only training-loop metrics and lightweight metadata. The
 following are stripped before anything is written to `data/runs/`:
 
-- **Checkpoints** — `checkpoint_b64` is stripped from both the graph
+- **Checkpoints** (`checkpoint_b64` is stripped from both the graph
   snapshot in `run.json` (`RUN_RESULT_DATA_KEYS`) and the terminal payload
   in `results.json` (`_RESULT_STRIP_KEYS`); it never appears in
   `metrics.ndjson` because that file only ever receives per-step metric
-  rows, not checkpoint data. `memoryCheckpoint_b64` — the `model_checkpoint`
-  node's separate memory-checkpoint field, used on both local and remote
-  runs — is a different key, stripped only from the `run.json` graph
+  rows, not checkpoint data). `memoryCheckpoint_b64`, the `model_checkpoint`
+  node's separate memory-checkpoint field used on both local and remote
+  runs, is a different key, stripped only from the `run.json` graph
   snapshot (also via `RUN_RESULT_DATA_KEYS`); it is not part of
   `_RESULT_STRIP_KEYS`, but it also never appears in the trainer's terminal
   event payload in the first place, so it does not reach `results.json`
   either way.
-- **Rendered images** — `plot_png_base64` and related preview/plot PNG
+- **Rendered images**: `plot_png_base64` and related preview/plot PNG
   payloads.
-- **Embedding and attention histories** — `observable_embedding_histories`,
+- **Embedding and attention histories**: `observable_embedding_histories`,
   `observable_attention_slice_histories`, and per-node
   `embeddingHistory`/`attentionMapFrames` UI blobs.
 - Other UI-only result fields the frontend stashes on node `data` (loss/test
-  histories, tick arrays, run summaries, last-error text — the full list is
+  histories, tick arrays, run summaries, last-error text; the full list is
   `RUN_RESULT_DATA_KEYS` in `comfy_research/schemas/run_record.py`) are
   stripped from the graph snapshot stored in `run.json` (`strip_result_data`)
   and from `results.json` (`_RESULT_STRIP_KEYS` in
@@ -160,7 +161,7 @@ carrying the run's outputs back into the graph document.
 ### `paused` is terminal in the run store
 
 `paused` is one of the run store's terminal statuses (`TERMINAL_STATUSES`
-includes it alongside `completed`, `failed`, `aborted`, and `crashed`) — a
+includes it alongside `completed`, `failed`, `aborted`, and `crashed`): a
 paused run will not accept further metric events and is eligible for
 deletion like any other finished run. Resuming a paused run does not reopen
 it: the client submits a **new** run whose `TrainRequest.resume` carries the

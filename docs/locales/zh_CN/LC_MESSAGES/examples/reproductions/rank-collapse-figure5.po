@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Comfy Research \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-25 12:34+0800\n"
+"POT-Creation-Date: 2026-08-15 20:07+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -19,42 +19,42 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:7
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:8
 msgid "Representation Compression and Information Flow · Phenomenon reproduction"
 msgstr "表征压缩与信息流 · 现象复现"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:10
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:11
 msgid "Rank Collapse in a Linear Bottleneck"
 msgstr "线性瓶颈中的秩坍塌"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:13
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:14
 msgid ""
 "Skewed class frequency plus a representation bottleneck can produce "
 "primacy bias, entropy expansion, and late-window compression - the three "
 "phases of the Rank Collapse trajectory."
 msgstr "类别频率偏斜与表征瓶颈叠加，会形成优先偏差、熵扩张和后期窗口压缩，即 Rank Collapse 轨迹的三个阶段。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:23
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:24
 msgid "GS"
 msgstr "绍阳"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:28
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:29
 msgid "Author"
 msgstr "作者"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:36
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:37
 msgid "Scope"
 msgstr "范围"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:38
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:39
 msgid "**Phenomenon reproduction (calibrated)**"
 msgstr "**现象复现（经校准）**"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Abstract"
 msgstr "摘要"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:43
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:44
 #, python-brace-format
 msgid ""
 "This template reconstructs Figure 5 of the Rank Collapse paper on a six-"
@@ -65,51 +65,54 @@ msgid ""
 "B/C/D report. This is a post-hoc deterministic figure reconstruction, not"
 " exact numerical recovery and not a seed-robustness claim."
 msgstr ""
-"此模板在一个由六个样本组成的正交玩具问题上重建 Rank Collapse 论文的图 5。它在无偏置线性分解 `θ ∈ "
-"R^{6×2}, F = Sθ, W ∈ R^{2×4}` 上运行完整的 softmax 交叉熵轨迹，其中 `d = 2 < |V| = 4`。画布直接呈现图 5D 的 "
-"RankMe 曲线，并记录 `F`、`W` 以及两组特征值历史，用于 B/C/D 的报告。这是事后进行的确定性图形重建，不是精确的数值恢复，也不主张对随机 seed 稳健。"
+"此模板在一个由六个样本组成的正交玩具问题上重建 Rank Collapse 论文的图 5。它在无偏置线性分解 `θ ∈ R^{6×2}, F = "
+"Sθ, W ∈ R^{2×4}` 上运行完整的 softmax 交叉熵轨迹，其中 `d = 2 < |V| = 4`。画布直接呈现图 5D 的 "
+"RankMe 曲线，并记录 `F`、`W` 以及两组特征值历史，用于 B/C/D "
+"的报告。这是事后进行的确定性图形重建，不是精确的数值恢复，也不主张对随机 seed 稳健。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:52
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:53
 msgid ""
 "**Paper:** [Tracing the Representation Geometry of Language Models from "
 "Pretraining to Post-training](https://arxiv.org/abs/2509.23024)"
-msgstr "**论文：** [Tracing the Representation Geometry of Language Models from Pretraining to Post-training](https://arxiv.org/abs/2509.23024)"
+msgstr ""
+"**论文：** [Tracing the Representation Geometry of Language Models from "
+"Pretraining to Post-training](https://arxiv.org/abs/2509.23024)"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:54
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:55
 msgid "**Template:** `repro: Rank Collapse Figure 5 linear CE (calibrated)`"
 msgstr "**模板：** `repro: Rank Collapse Figure 5 linear CE (calibrated)`"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:56
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:57
 msgid "**Template ID:** `repro-rank-collapse-figure5-linear-ce`"
 msgstr "**模板 ID：** `repro-rank-collapse-figure5-linear-ce`"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:58
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:59
 msgid "Reproduction Goal"
 msgstr "复现目标"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:60
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:61
 msgid ""
 "The paper claims that skewed class frequency together with a "
 "representation bottleneck can yield three intertwined phenomena:"
 msgstr "论文指出，类别频率偏斜与表征瓶颈共同作用，会产生三个彼此交织的现象："
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:63
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:64
 msgid "**Primacy bias** - frequent classes are learned first."
 msgstr "**优先偏差**——出现频率高的类别会先被学会。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:64
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:65
 msgid ""
 "**Selection bias** - the per-sample representation drift magnitude "
 "`|dσ_i/dt|` is proportional to the current singular value `σ_i`."
 msgstr "**选择偏差**——每个样本的表征漂移幅度 `|dσ_i/dt|` 与当前奇异值 `σ_i` 成正比。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:66
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:67
 msgid ""
 "**Late-window compression** - after an initial entropy expansion, the "
 "effective rank (RankMe) compresses toward the bottleneck dimension `d`."
 msgstr "**后期窗口压缩**——在最初的熵扩张之后，有效秩（RankMe）向瓶颈维度 `d` 收缩。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:70
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:71
 msgid ""
 "Figure 5 illustrates this on six inputs with labels `[0, 0, 1, 1, 2, 3]`,"
 " giving class counts `[2, 2, 1, 1]`. Appendix B assumes orthogonal rows "
@@ -119,205 +122,204 @@ msgstr ""
 "图 5 用六个输入说明这一点，其标签为 `[0, 0, 1, 1, 2, 3]`，类别计数为 `[2, 2, 1, 1]`。附录 B 假定行正交 "
 "`SSᵀ = I`；此模板选用规范坐标 `S = I₆`，且不设测试集划分。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:75
-msgid "Experiment Configuration"
-msgstr "实验配置"
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:76
+msgid ""
+"On this toy, the target observable is a three-stage RankMe trajectory "
+"rather than loss decrease alone: an initial **warmup** in which the two-"
+"dimensional representation stays close to its starting rank, an **entropy"
+" expansion** in which frequent classes are learned first and the "
+"representation briefly becomes more isotropic, and a **late-window "
+"compression** in which the leading singular values separate and RankMe "
+"decreases within the published 0-300 step window. This calibrated Figure-"
+"5D-style trajectory is the phenomenon claimed by this template; it does "
+"not claim exact numerical recovery, arbitrary-seed robustness, or "
+"persistent/asymptotic collapse."
+msgstr ""
+"在这个玩具任务上，目标观测量是一条三阶段 RankMe "
+"轨迹，而不仅仅是损失下降：初始的**预热**阶段中，二维表征保持接近其起始秩；**熵扩张**阶段中，高频类别先被学习，表征短暂变得更各向同性；**后期窗口压缩**阶段中，主导奇异值分离，RankMe"
+" 在已发表的 0-300 步窗口内下降。这条经过校准的 Figure-5D "
+"式轨迹就是本模板所声称的现象；它不声称精确数值复现、任意种子鲁棒性，或持续性/渐近性坍塌。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:77
-msgid "Paper vs. template settings"
-msgstr "论文与模板设置"
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:87
+msgid "Paper Experiment and Reproduction Boundary"
+msgstr "论文实验与复现边界"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:79
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:89
 msgid ""
 "The paper does not disclose its learning rate, numerical initialization, "
 "seed, or toy source code. The template therefore locks a *calibrated* "
 "configuration that reproduces the published 0-300 step window."
 msgstr "论文没有披露学习率、数值初始化、seed 或该玩具问题的源代码。因此，模板固定采用一套*经校准的*配置，以重建已发表的 0–300 步区间。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Item"
 msgstr "项目"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Paper (Figure 5)"
 msgstr "论文（图 5）"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Template"
 msgstr "模板"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Dataset"
 msgstr "数据集"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "six orthogonal samples, labels `[0,0,1,1,2,3]`"
 msgstr "六个正交样本，标签为 `[0,0,1,1,2,3]`"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "`S = I₆`, same labels"
 msgstr "`S = I₆`，相同标签"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Class counts"
 msgstr "类别计数"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "`[2,2,1,1]` (skewed)"
 msgstr "`[2,2,1,1]`（偏斜）"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "same"
 msgstr "相同"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Model"
 msgstr "模型"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 #, python-brace-format
 msgid "`θ ∈ R^{6×2}`, `F = Sθ`, `W ∈ R^{2×4}`"
 msgstr "`θ ∈ R^{6×2}`、`F = Sθ`、`W ∈ R^{2×4}`"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "bias-free linear factorization, both Linear biases frozen at zero"
 msgstr "无偏置的线性分解；两个 Linear 层的偏置均冻结为零"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Bottleneck"
 msgstr "瓶颈"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "`d = 2 <"
 msgstr "`d = 2 < "
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "V"
 msgstr "V "
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Objective"
 msgstr "目标函数"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "full softmax cross-entropy"
 msgstr "完整 softmax 交叉熵"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Optimizer"
 msgstr "优化器"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "not disclosed"
 msgstr "未披露"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "SGD, `lr = 0.06`, `momentum = 0`, `weight decay = 0`"
 msgstr "SGD，`lr = 0.06`、`momentum = 0`、`weight decay = 0`"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Initialization"
 msgstr "初始化"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Theorem B.2 assumes `FᵀF = WWᵀ`"
 msgstr "定理 B.2 假定 `FᵀF = WWᵀ`"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "`rank_aligned_initialization`, balanced singular values `[1.56, 1.20]`"
 msgstr "`rank_aligned_initialization`，均衡奇异值 `[1.56, 1.20]`"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Seed"
 msgstr "seed"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "`25`"
 msgstr "`25`"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Training length"
 msgstr "训练长度"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "0-300 plotted updates"
 msgstr "绘图覆盖 0–300 次更新"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "`300` steps, full-batch (`batchSize = -1`)"
 msgstr "`300` 步，全批量（`batchSize = -1`）"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "Device"
 msgstr "设备"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:40
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:41
 msgid "`cpu`"
 msgstr "`cpu`"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:96
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:106
+msgid ""
+"This reproduction checks whether the calibrated template reconstructs the"
+" published 0-300 step RankMe trajectory. It does not provide arbitrary-"
+"seed robustness, exact numeric recovery of the paper's curve, or a "
+"persistent/asymptotic collapse claim, so its conclusions remain a post-"
+"hoc deterministic figure reconstruction."
+msgstr ""
+"本复现检查经过校准的模板是否重建了已发表的 0-300 步 RankMe "
+"轨迹。它不提供任意种子鲁棒性、论文曲线的精确数值复现，也不主张持续性/渐近性坍塌，因此其结论仍是一次事后的确定性图形重建。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:112
+msgid "Experiment Configuration"
+msgstr "实验配置"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:114
 msgid "Node graph"
 msgstr "节点图"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:111
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:129
 msgid "Key parameters"
 msgstr "关键参数"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:113
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:131
 msgid ""
-"**Dataset** (`paper_classification_dataset`): `experimentMode = "
-"\"rank_figure5_main\"`, `inputDim = 6`, `outputDim = 4`, `trainSize = 6`,"
-" `testSize = 0`, `seed = 25`, `samplingMode = \"fixed\"`."
+"The table above already fixes every item the paper discloses (dataset, "
+"class counts, model shape, bottleneck, objective); this template's own "
+"choices only fill in what the paper leaves undisclosed - `mlp_model` "
+"realizes the `d = 2` bottleneck as `depth = 1`, `width = 2`, `activation "
+"= \"identity\"`; `rank_aligned_initialization` balances the singular "
+"values via `scale = 1.2`, `singularRatio = 1.3`; and "
+"`observable_representation_rankme` reads `representationId = "
+"\"0::output\"` with `captureTrajectories = true` so the full RankMe path "
+"can be plotted. The exact per-node values are locked by the Template's "
+"Baseline Test."
 msgstr ""
-"**数据集**（`paper_classification_dataset`）：`experimentMode = "
-"\"rank_figure5_main\"`、`inputDim = 6`、`outputDim = 4`、`trainSize = "
-"6`、`testSize = 0`、`seed = 25`、`samplingMode = \"fixed\"`。"
+"上表已经固定了论文披露的每一项（数据集、类别数、模型形状、瓶颈、目标函数）；本模板自身的选择只填补论文未披露的部分：`mlp_model` 将 "
+"`d = 2` 瓶颈实现为 `depth = 1`、`width = 2`、`activation = "
+"\"identity\"`；`rank_aligned_initialization` 通过 `scale = "
+"1.2`、`singularRatio = 1.3` 平衡奇异值；`observable_representation_rankme` 读取 "
+"`representationId = \"0::output\"`，并设置 `captureTrajectories = true` "
+"以便绘制完整的 RankMe 路径。各节点的精确取值由该 Template 的 Baseline Test 锁定。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:116
-msgid ""
-"**Model** (`mlp_model`): `depth = 1`, `width = 2`, `activation = "
-"\"identity\"`, `outputScale = 1.0`, `seed = 25`."
-msgstr ""
-"**模型**（`mlp_model`）：`depth = 1`、`width = 2`、`activation = "
-"\"identity\"`、`outputScale = 1.0`、`seed = 25`。"
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:118
-msgid ""
-"**Initialization** (`rank_aligned_initialization`): `scale = 1.2`, "
-"`singularRatio = 1.3`, `seed = 25`."
-msgstr ""
-"**初始化**（`rank_aligned_initialization`）：`scale = 1.2`、`singularRatio = "
-"1.3`、`seed = 25`。"
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:120
-msgid ""
-"**Optimizer** (`sgd_optimizer`): `learningRate = 0.06`, `momentum = 0.0`,"
-" `weightDecay = 0.0`."
-msgstr ""
-"**优化器**（`sgd_optimizer`）：`learningRate = 0.06`、`momentum = "
-"0.0`、`weightDecay = 0.0`。"
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:122
-msgid ""
-"**Trainer**: `trainingSteps = 300`, `logFrequency = 1`, `batchSize = -1`,"
-" `computeDevice = \"cpu\"`, `gradClipMaxNorm = 0.0`."
-msgstr ""
-"**Trainer**：`trainingSteps = 300`、`logFrequency = 1`、`batchSize = "
-"-1`、`computeDevice = \"cpu\"`、`gradClipMaxNorm = 0.0`。"
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:124
-msgid ""
-"**Observable** (`observable_representation_rankme`): `representationId = "
-"\"0::output\"`, `captureTrajectories = true`."
-msgstr ""
-"**Observable**（`observable_representation_rankme`）：`representationId = "
-"\"0::output\"`、`captureTrajectories = true`。"
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:127
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:142
 msgid "Run in Comfy Research"
 msgstr "在 Comfy Research 中运行"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:129
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:144
 msgid ""
 "Open **Templates** and load `repro: Rank Collapse Figure 5 linear CE "
 "(calibrated)`."
@@ -325,23 +327,23 @@ msgstr ""
 "打开 **Templates**，加载 `repro: Rank Collapse Figure 5 linear CE "
 "(calibrated)`。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:130
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:145
 msgid "Click **Train** on the `Trainer` node."
 msgstr "在 `Trainer` 节点上点击 **Train**。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:131
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:146
 msgid ""
 "Inspect the `Figure 5D · RankMe trajectory` panel for the three phases: "
 "warmup → entropy expansion → late-window compression."
 msgstr "在 `Figure 5D · RankMe trajectory` 面板中查看三个阶段：预热 → 熵扩张 → 后期窗口压缩。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:133
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:148
 msgid ""
 "The `Full-training accuracy` panel confirms that the model still fits the"
 " skewed training set despite the rank collapse."
 msgstr "`Full-training accuracy` 面板显示，尽管发生秩坍塌，模型仍可拟合频率偏斜的训练集。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:136
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:151
 msgid ""
 "The data is generated on the fly by `paper_classification_dataset` - no "
 "offline dataset file is needed. Changing `experimentMode`, `inputDim`, or"
@@ -350,74 +352,89 @@ msgstr ""
 "数据由 `paper_classification_dataset` 即时生成，无需离线数据集文件。修改 "
 "`experimentMode`、`inputDim` 或 `trainSize` 会立即重新生成合成矩阵。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:140
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:155
 msgid "Results"
 msgstr "结果"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:142
-msgid "Figure 5D: RankMe trajectory"
-msgstr "图 5D：RankMe 轨迹"
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:144
-msgid ""
-"The RankMe curve exhibits the paper's three-phase signature within the "
-"0-300 step window:"
-msgstr "在 0–300 步区间内，RankMe 曲线呈现出论文所述的三阶段特征："
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:147
-msgid ""
-"**Warmup (≈ steps 0-40):** RankMe stays near its initial value, close to "
-"the `d = 2` ceiling, because the softmax predictions are still near-"
-"uniform."
-msgstr "**预热（约第 0–40 步）：** RankMe 维持在接近初始值、也接近 `d = 2` 上限的位置，因为 softmax 预测仍近似均匀。"
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:150
-msgid ""
-"**Entropy expansion (≈ steps 40-150):** as frequent classes are learned "
-"first, the representation differentiates and RankMe rises briefly above "
-"the initialization before the bottleneck re-asserts itself."
-msgstr "**熵扩张（约第 40–150 步）：** 高频类别先被学会，表征随之分化，RankMe 会短暂高于初始化值，之后瓶颈重新占据主导。"
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:154
-msgid ""
-"**Late-window compression (≈ steps 150-300):** the two leading singular "
-"values separate and RankMe compresses toward `d = 2`."
-msgstr "**后期窗口压缩（约第 150–300 步）：** 前两个奇异值逐渐分离，RankMe 向 `d = 2` 收缩。"
-
 #: ../../en/examples/reproductions/rank-collapse-figure5.md:157
-msgid "Boundary of the reconstruction"
-msgstr "重建边界"
-
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:159
 msgid ""
-"The `0-300` published window is reconstructed; extending the *same* "
-"configuration to `10,000` steps re-expands RankMe toward the `d = 2` "
-"RankMe ceiling. **Persistent/asymptotic collapse is not claimed.**"
+"The screenshot below comes from the real ComfyResearch UI: the calibrated"
+" Figure 5 template after the Trainer reached `complete` at 300 steps, "
+"with loss, accuracy, and the Figure 5D RankMe trajectory visible."
 msgstr ""
-"这里重建的是已发表的 `0-300` 区间；将*同一*配置延长至 `10,000` 步后，RankMe 会重新向 `d = 2` 的 RankMe "
-"上限扩张。**并不主张存在持续性或渐近性的坍塌。**"
+"下方截图来自真实的 ComfyResearch UI：经过校准的 Figure 5 模板在 Trainer 于第 300 步到达 "
+"`complete` 之后，损失、准确率和 Figure 5D 的 RankMe 轨迹均可见。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:162
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:161
+msgid "ComfyResearch Rank Collapse Figure 5 Template after training completed"
+msgstr "训练完成后的 ComfyResearch Rank Collapse Figure 5 模板"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:165
 msgid ""
-"Theorem B.2's aligned-initialization invariant `FᵀF = WWᵀ` is preserved "
-"by construction; Theorem B.3's dominant-class-size bound additionally "
-"assumes near-uniform initial predictions and `|V| ≫ 1`, so its "
-"quantitative bound is not exact for this four-class toy."
+"Live ComfyResearch UI after the 300-step full-batch run. The "
+"`Representation RankMe Viz` panel shows the warmup → expansion → "
+"compression signature within the published 0-300 step window."
 msgstr ""
-"定理 B.2 的对齐初始化不变量 `FᵀF = WWᵀ` 由构造保证；定理 B.3 的主导类别大小界还假定初始预测近似均匀且 `|V| ≫ "
-"1`，因此其定量界对这个四类别玩具问题并不精确。"
+"300 步全批量运行后的实时 ComfyResearch UI。`Representation RankMe Viz` 面板展示了已发表的 "
+"0-300 步窗口内的预热 → 扩张 → 压缩特征。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:166
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:170
 msgid ""
-"This is a post-hoc deterministic figure reconstruction, not exact "
-"numerical recovery and not a random-seed robustness claim."
-msgstr "这是事后进行的确定性图形重建，不是精确的数值恢复，也不主张对随机 seed 稳健。"
+"The calibrated full run exhibits the paper's three-phase signature within"
+" the 0-300 step window:"
+msgstr "经过校准的完整运行在 0-300 步窗口内展现出论文的三阶段特征："
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:169
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:173
+msgid ""
+"**Warmup (approximately steps 0-40):** RankMe moves from `1.9096807` to a"
+" trough of `1.8919100` at step 33."
+msgstr "**预热（大约第 0-40 步）：** RankMe 从 `1.9096807` 移动到第 33 步的谷值 `1.8919100`。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:175
+msgid ""
+"**Entropy expansion (approximately steps 40-214):** RankMe rises to "
+"`1.9931071` at step 214 as the representation differentiates."
+msgstr "**熵扩张（大约第 40-214 步）：** 随着表征分化，RankMe 在第 214 步升至 `1.9931071`。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:177
+msgid ""
+"**Late-window compression (steps 214-300):** RankMe falls to `1.9839966`;"
+" the terminal slope is `-1.34984e-4` per step and the singular-value "
+"ratio falls from `0.846641` to `0.775271`."
+msgstr ""
+"**后期窗口压缩（第 214-300 步）：** RankMe 降至 `1.9839966`；终末斜率为每步 "
+"`-1.34984e-4`，奇异值比从 `0.846641` 降至 `0.775271`。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:181
+msgid ""
+"Extending the same configuration beyond the published window changes the "
+"picture. The screenshot below keeps the same dataset, model, optimizer, "
+"and initialization but runs for `1000` steps:"
+msgstr "将同一配置延伸到已发表窗口之外会改变结果。下方截图保持相同的数据集、模型、优化器和初始化，但运行 `1000` 步："
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:185
+msgid "Figure 5 template extended to 1000 steps"
+msgstr "延伸至 1000 步的 Figure 5 模板"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:189
+msgid ""
+"Extending the run to 1000 steps: after the initial compression, RankMe "
+"re-expands and approaches the `d = 2` ceiling. The finite-window collapse"
+" signature is not persistent at this horizon."
+msgstr "将运行延伸至 1000 步：初始压缩之后，RankMe 重新扩张并趋近 `d = 2` 上限。该有限窗口坍塌特征在此时间跨度上并不持续。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:194
+msgid ""
+"The feature-Gram alignment error is `4.68749e-8` in the full evidence, "
+"consistent with the balanced initialization protocol used by this "
+"mechanism-level reconstruction."
+msgstr "在完整证据中，特征 Gram 对齐误差为 `4.68749e-8`，与本机制层面重建所用的平衡初始化协议一致。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:198
 msgid "Interpretation"
 msgstr "解读"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:171
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:200
 msgid ""
 "The run qualitatively supports the paper's central mechanism: under "
 "skewed class frequency and a `d < |V|` bottleneck, full-batch softmax "
@@ -427,42 +444,88 @@ msgid ""
 " selection-bias relation can be read off the two eigenvalue histories "
 "captured by the `observable_representation_rankme` node."
 msgstr ""
-"这次运行从定性上支持论文的核心机制：在类别频率偏斜和 `d < |V|` 瓶颈的条件下，全批量 softmax 交叉熵会产生经历预热、扩张和末端压缩的 "
-"RankMe 轨迹。模板明确给出无偏置的线性分解（`F = Sθ`，并直接使用 `W`），因此可根据 "
+"这次运行从定性上支持论文的核心机制：在类别频率偏斜和 `d < |V|` 瓶颈的条件下，全批量 softmax "
+"交叉熵会产生经历预热、扩张和末端压缩的 RankMe 轨迹。模板明确给出无偏置的线性分解（`F = Sθ`，并直接使用 `W`），因此可根据 "
 "`observable_representation_rankme` 节点记录的两组特征值历史，读出 `dσ_i/dt ∝ σ_i` "
 "这一选择偏差关系。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:180
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:209
 msgid "Limitations"
 msgstr "局限性"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:182
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:211
 msgid "Six-sample toy only; no natural corpus and no test split."
 msgstr "仅限于六样本玩具问题；不含自然语料，也没有测试集划分。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:183
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:212
 msgid ""
 "Calibrated `lr = 0.06`, `seed = 25`, singular values `[1.56, 1.20]` are "
 "not paper-backed; they were chosen to reconstruct the published window."
 msgstr "经校准的 `lr = 0.06`、`seed = 25` 和奇异值 `[1.56, 1.20]` 均无论文依据；选择这些值是为了重建已发表的区间。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:186
-msgid "The late decline is finite-window; asymptotic collapse is not claimed."
-msgstr "后期下降仅发生在有限窗口内；不主张渐近坍塌。"
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:215
+msgid ""
+"The `0-300` published window is reconstructed. Extending the same "
+"configuration to `10,000` steps re-expands RankMe toward the `d = 2` "
+"ceiling; **persistent/asymptotic collapse is not claimed**. The late "
+"decline is finite-window only."
+msgstr ""
+"已发表的 `0-300` 步窗口已被重建。将同一配置延伸到 `10,000` 步会使 RankMe 重新扩张并趋近 `d = 2` "
+"上限；**不主张持续性/渐近性坍塌**。后期下降仅在有限窗口内成立。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:187
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:219
+msgid ""
+"The calibrated run is a deterministic full-evidence result at seed 25. An"
+" audit over seeds 0-99 passed the strict Figure-5D landmark contract for "
+"`1/100` seeds, so this is not a random-seed robustness result."
+msgstr ""
+"该校准运行是种子 25 下的确定性完整证据结果。对种子 0-99 的审计中，只有 `1/100` 个种子通过了严格的 Figure-5D "
+"关键点契约，因此这不是一个随机种子鲁棒性结果。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:222
+msgid ""
+"Uniform-class, no-bottleneck, and MSE controls do not show the same "
+"negative terminal slope. They are controls for the disclosed protocol, "
+"not proof of a universal causal effect."
+msgstr "均匀类别、无瓶颈和 MSE 对照组都没有表现出相同的负终末斜率。它们是针对已披露协议的对照，而非普遍因果效应的证明。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:225
+msgid ""
+"Theorem B.2's aligned-initialization invariant `FᵀF = WWᵀ` is preserved "
+"by construction; Theorem B.3's dominant-class-size bound additionally "
+"assumes near-uniform initial predictions and `|V| ≫ 1`, so its "
+"quantitative bound is not exact for this four-class toy."
+msgstr ""
+"定理 B.2 的对齐初始化不变量 `FᵀF = WWᵀ` 由构造保证；定理 B.3 的主导类别大小界还假定初始预测近似均匀且 `|V| ≫ "
+"1`，因此其定量界对这个四类别玩具问题并不精确。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:229
 msgid ""
 "The class-wise primacy ordering (Figure 5B/5C) is not separately "
 "validated by this template - only the Panel-D RankMe signature."
 msgstr "此模板没有单独验证按类别划分的优先次序（图 5B/5C），仅验证 Panel-D 的 RankMe 特征。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:189
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:231
 msgid "No Grokking task is used."
 msgstr "未使用 Grokking 任务。"
 
-#: ../../en/examples/reproductions/rank-collapse-figure5.md:191
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:232
+msgid ""
+"The repository's Template tests lock the core nodes, connections, "
+"parameters, and RankMe Observable in a baseline test; a separate in-"
+"memory CI smoke test shortens the training budget and only checks that "
+"the Trainer reaches `complete` with finite loss and Observable values - "
+"it does not claim to reproduce the three phases. The full evidence above "
+"is the 300-step CPU run that supports the phenomenon statement."
+msgstr ""
+"仓库的 Template 测试在一个 baseline 测试中锁定了核心节点、连接、参数和 RankMe Observable；另一个独立的内存中"
+" CI 冒烟测试缩短了训练预算，只检查 Trainer 是否以有限的损失和 Observable 值到达 "
+"`complete`，它不声称复现这三个阶段。上方的完整证据是支持该现象陈述的 300 步 CPU 运行。"
+
+#: ../../en/examples/reproductions/rank-collapse-figure5.md:240
 msgid ""
 "These limitations mean the result should be read as a mechanism-level "
 "stress test, not a strict numeric replication or a universal causal "
 "claim."
 msgstr "这些局限意味着，结果应被视为机制层面的压力测试，而非严格的数值复现或普遍的因果主张。"
+

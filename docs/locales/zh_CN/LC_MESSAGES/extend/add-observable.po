@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Comfy Research \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-24 14:05+0800\n"
+"POT-Creation-Date: 2026-08-15 20:07+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -29,8 +29,8 @@ msgstr "添加标量 Observable"
 
 #: ../../en/extend/add-observable.md:13
 msgid ""
-"Define one measurement, register its runtime recorder, regenerate the shared"
-" contract, and verify the complete backend-to-frontend path."
+"Define one measurement, register its runtime recorder, regenerate the "
+"shared contract, and verify the complete backend-to-frontend path."
 msgstr "定义一项测量，注册其运行时 recorder，重新生成共享契约，并验证完整的后端到前端路径。"
 
 #: ../../en/extend/add-observable.md:17
@@ -50,8 +50,9 @@ msgstr ""
 #: ../../en/extend/add-observable.md:24
 msgid ""
 "This tutorial uses an Observable because its declaration and runtime "
-"measurement can live in one file. For every supported Node channel and its "
-"registration contract, see [Node contracts](../reference/node-contracts.md)."
+"measurement can live in one file. For every supported Node channel and "
+"its registration contract, see [Node contracts](../reference/node-"
+"contracts.md)."
 msgstr ""
 "本教程使用 Observable，因为其声明和运行时测量可位于同一个文件中。所有受支持 Node 通道及其注册契约请参阅[Node "
 "契约](../reference/node-contracts.md)。"
@@ -77,8 +78,8 @@ msgid ""
 "`variant=\"user\"` and `SpawnSpec(kind=\"user_scalar\")` use the generic "
 "scalar visualization path, so no custom React component is needed."
 msgstr ""
-"`variant=\"user\"` 和 `SpawnSpec(kind=\"user_scalar\")` 使用通用标量可视化路径，因此不需要自定义 "
-"React 组件。"
+"`variant=\"user\"` 和 `SpawnSpec(kind=\"user_scalar\")` "
+"使用通用标量可视化路径，因此不需要自定义 React 组件。"
 
 #: ../../en/extend/add-observable.md:87
 msgid "The recorder appends exactly one value for each call."
@@ -86,14 +87,14 @@ msgstr "recorder 每次调用恰好追加一个值。"
 
 #: ../../en/extend/add-observable.md:88
 msgid ""
-"Heavy imports stay inside the provider function so definition discovery and "
-"generation remain lightweight."
+"Heavy imports stay inside the provider function so definition discovery "
+"and generation remain lightweight."
 msgstr "较重的导入保留在 provider 函数内部，以使定义发现和生成保持轻量。"
 
 #: ../../en/extend/add-observable.md:90
 msgid ""
-"`validate_defs()` requires a registered Observable to have one recorder and "
-"prevents a recorder from existing without its definition."
+"`validate_defs()` requires a registered Observable to have one recorder "
+"and prevents a recorder from existing without its definition."
 msgstr "`validate_defs()` 要求已注册 Observable 有一个 recorder，并阻止 recorder 在没有其定义时存在。"
 
 #: ../../en/extend/add-observable.md:93
@@ -106,9 +107,9 @@ msgstr "在 `fields` 中声明用户可编辑参数，例如："
 
 #: ../../en/extend/add-observable.md:105
 msgid ""
-"The value is serialized under the node's `data` object and is available to "
-"the recorder through `on.data`. Use the narrowest field type and an explicit"
-" minimum when the UI can reject invalid values."
+"The value is serialized under the node's `data` object and is available "
+"to the recorder through `on.data`. Use the narrowest field type and an "
+"explicit minimum when the UI can reject invalid values."
 msgstr ""
 "该值序列化在 Node 的 `data` 对象下，并通过 `on.data` 提供给 recorder。当 UI "
 "可以拒绝无效值时，请使用最窄的字段类型和显式最小值。"
@@ -139,8 +140,8 @@ msgstr "运行定义和生成契约："
 #: ../../en/extend/add-observable.md:131
 msgid ""
 "Add a focused provider test that constructs the smallest recorder state, "
-"calls `record(...)`, and asserts the exact history value. Then verify the "
-"frontend:"
+"calls `record(...)`, and asserts the exact history value. Then verify the"
+" frontend:"
 msgstr "添加聚焦的 provider 测试：构造最小 recorder 状态，调用 `record(...)`，并断言精确历史值。然后验证前端："
 
 #: ../../en/extend/add-observable.md:138
@@ -167,78 +168,56 @@ msgstr "训练按配置的记录频率追加数值。"
 msgid "Saving and reopening the graph preserves its type and fields."
 msgstr "保存并重新打开图会保留其类型和字段。"
 
-#: ../../en/extend/add-observable.md:146
-msgid "Product screenshot pending · IMG-11"
-msgstr "产品截图待补 · IMG-11"
-
-#: ../../en/extend/add-observable.md:149
-msgid ""
-"**Purpose:** Verify the extension across generation, discovery, graph "
-"wiring, and runtime output rather than showing code alone."
-msgstr "**目的：** 验证扩展的生成、发现、图连线和运行时输出，而不只展示代码。"
-
-#: ../../en/extend/add-observable.md
-msgid "Capture specification"
-msgstr "截图说明"
-
-#: ../../en/extend/add-observable.md:156
-msgid ""
-"**Capture:** The tutorial Observable visible in node search and either "
-"connected to a Trainer or producing its paired scalar visualization."
-msgstr "**截图：** 在 Node 搜索中展示教程 Observable，并展示其已连接到 Trainer 或生成配套标量可视化。"
-
-#: ../../en/extend/add-observable.md:159
-msgid "**Final file:** `docs/en/_images/app/custom-observable-registered.png`"
-msgstr "**最终文件：** `docs/en/_images/app/custom-observable-registered.png`"
-
-#: ../../en/extend/add-observable.md:163
+#: ../../en/extend/add-observable.md:147
 msgid "When a custom frontend is justified"
 msgstr "何时需要自定义前端"
 
-#: ../../en/extend/add-observable.md:165
+#: ../../en/extend/add-observable.md:149
 msgid ""
 "`FrontendSpec()` selects the generic component. Keep it when fields, "
 "sockets, and a standard scalar or series visualization are sufficient."
 msgstr "`FrontendSpec()` 选择通用组件。字段、sockets 和标准标量或序列可视化已足够时，请保留它。"
 
-#: ../../en/extend/add-observable.md:168
+#: ../../en/extend/add-observable.md:152
 msgid ""
-"A custom React component is warranted only when the Node needs interaction "
-"or visualization that the generated schema cannot express. In that case, add"
-" a stable `component_key`, implement and register the component in the "
-"frontend, and add a node-registry invariant test. Do not add a custom "
-"component only to change spacing, labels, or basic numeric controls."
+"A custom React component is warranted only when the Node needs "
+"interaction or visualization that the generated schema cannot express. In"
+" that case, add a stable `component_key`, implement and register the "
+"component in the frontend, and add a node-registry invariant test. Do not"
+" add a custom component only to change spacing, labels, or basic numeric "
+"controls."
 msgstr ""
 "仅当 Node 需要生成 schema 无法表达的交互或可视化时，才需要自定义 React 组件。此时请添加稳定的 "
 "`component_key`，在前端实现并注册该组件，并添加 node-registry "
 "不变量测试。不要仅为改变间距、标签或基本数值控件而添加自定义组件。"
 
-#: ../../en/extend/add-observable.md:174
+#: ../../en/extend/add-observable.md:158
 msgid "Contribution checklist"
 msgstr "贡献检查清单"
 
-#: ../../en/extend/add-observable.md:176
+#: ../../en/extend/add-observable.md:160
 msgid "Start from current `main` and use a focused topic branch."
 msgstr "从当前 `main` 开始，并使用聚焦的主题分支。"
 
-#: ../../en/extend/add-observable.md:177
+#: ../../en/extend/add-observable.md:161
 msgid "Keep the new Node type and saved-graph compatibility stable."
 msgstr "保持新 Node 类型和已保存图兼容性稳定。"
 
-#: ../../en/extend/add-observable.md:178
+#: ../../en/extend/add-observable.md:162
 msgid "Regenerate artifacts; never hand-edit them."
 msgstr "重新生成产物；绝不要手动编辑它们。"
 
-#: ../../en/extend/add-observable.md:179
+#: ../../en/extend/add-observable.md:163
 msgid "Test runtime behavior and frontend registration."
 msgstr "测试运行时行为和前端注册。"
 
-#: ../../en/extend/add-observable.md:180
+#: ../../en/extend/add-observable.md:164
 msgid ""
 "Include a Small template when the Node is best understood in a complete "
 "graph."
 msgstr "当完整图最能说明该 Node 时，请附上 Small 模板。"
 
-#: ../../en/extend/add-observable.md:181
+#: ../../en/extend/add-observable.md:165
 msgid "Explain the scientific purpose and limitations of the measurement."
 msgstr "说明测量的科学目的和局限性。"
+
