@@ -19,3 +19,28 @@ export function runDisplayTitle(row: { trainer_title?: string; run_id: string })
   const title = (row.trainer_title ?? "").trim();
   return title ? title : `${row.run_id.slice(0, 8)}…`;
 }
+
+/**
+ * Runs that share a sweep (or otherwise share a trainer_title) all resolve to
+ * the same `runDisplayTitle`, which collapses their accessible names and
+ * legend labels into indistinguishable duplicates. This computes, per call,
+ * the disambiguated DISPLAY title for every row: rows whose base title
+ * appears more than once among the given rows get `${title} · ${shortId}`
+ * appended; rows with a unique title are left as-is.
+ */
+export function disambiguateTitles(rows: { run_id: string; trainer_title?: string }[]): Map<string, string> {
+  const baseTitles = new Map<string, string>();
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const base = runDisplayTitle(row);
+    baseTitles.set(row.run_id, base);
+    counts.set(base, (counts.get(base) ?? 0) + 1);
+  }
+  const result = new Map<string, string>();
+  for (const row of rows) {
+    const base = baseTitles.get(row.run_id)!;
+    const isDuplicate = (counts.get(base) ?? 0) > 1;
+    result.set(row.run_id, isDuplicate ? `${base} · ${row.run_id.slice(0, 8)}` : base);
+  }
+  return result;
+}

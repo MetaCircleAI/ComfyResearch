@@ -206,6 +206,91 @@ test("refresh re-fetches metrics for a live selected run but reuses the cache fo
   await act(async () => { root.unmount(); });
 });
 
+test("header uses an h2 title and the panel body sits inside a scroll wrapper", async () => {
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(<RunsPanel onOpenRunGraph={() => {}} />);
+  });
+  await act(async () => { await Promise.resolve(); });
+
+  const heading = host.querySelector("h2.cr-nodes-panel__title");
+  expect(heading).not.toBeNull();
+  expect(heading!.textContent).toBe("Runs");
+
+  const header = host.querySelector("header.cr-nodes-panel__header.cr-runs-panel__header");
+  expect(header).not.toBeNull();
+  expect(header!.contains(heading!)).toBe(true);
+
+  const scroll = host.querySelector(".cr-nodes-panel__scroll");
+  expect(scroll).not.toBeNull();
+  // groups render inside the scroll wrapper, not as direct siblings of it
+  expect(scroll!.querySelector(".cr-runs-panel__group")).not.toBeNull();
+
+  await act(async () => { root.unmount(); });
+});
+
+test("runs sharing a sweep title get disambiguated aria-labels and legend entries", async () => {
+  const dupRuns = {
+    runs: [
+      { run_id: "run-aaa000000001", group_id: "sweep-dup", origin: "sweep", status: "completed",
+        created_at: NOW, finished_at: NOW + 1, trainer_node_id: "t1", trainer_title: "Trainer",
+        final_loss: 0.3, final_test_loss: null, steps_completed: 4, duration_seconds: 1, hyperparams: {} },
+      { run_id: "run-bbb000000001", group_id: "sweep-dup", origin: "sweep", status: "completed",
+        created_at: NOW, finished_at: NOW + 1, trainer_node_id: "t1", trainer_title: "Trainer",
+        final_loss: 0.4, final_test_loss: null, steps_completed: 4, duration_seconds: 1, hyperparams: {} },
+    ],
+    next_cursor: null,
+  };
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (/\/api\/runs\/[^/]+\/metrics/.test(url)) {
+      return { ok: true, json: async () => ({ source: "test", data: { loss_history: [1, 2], step_ticks: [0, 1] } }) };
+    }
+    return { ok: true, json: async () => dupRuns };
+  }) as unknown as typeof fetch);
+
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(<RunsPanel onOpenRunGraph={() => {}} />);
+  });
+  await act(async () => { await Promise.resolve(); });
+
+  const toggle = host.querySelector<HTMLButtonElement>('[data-testid="run-group-toggle-sweep-dup"]');
+  expect(toggle).not.toBeNull();
+  expect(toggle!.getAttribute("aria-expanded")).toBe("false");
+  await act(async () => { toggle!.click(); });
+  expect(toggle!.getAttribute("aria-expanded")).toBe("true");
+
+  const checkboxA = host.querySelector<HTMLInputElement>('[aria-label="Compare Trainer · run-aaa0"]');
+  const checkboxB = host.querySelector<HTMLInputElement>('[aria-label="Compare Trainer · run-bbb0"]');
+  expect(checkboxA).not.toBeNull();
+  expect(checkboxB).not.toBeNull();
+  // the raw, ambiguous title must not appear as an aria-label on its own
+  expect(host.querySelector('[aria-label="Compare Trainer"]')).toBeNull();
+
+  const flush = async () => {
+    for (let i = 0; i < 8; i++) {
+      await Promise.resolve();
+    }
+  };
+  await act(async () => {
+    checkboxA!.click();
+    await flush();
+  });
+  await act(async () => {
+    checkboxB!.click();
+    await flush();
+  });
+
+  const legendItems = Array.from(host.querySelectorAll(".cr-runs-panel__legend-entry"));
+  expect(legendItems.map((li) => li.textContent)).toEqual([
+    "Trainer · run-aaa0",
+    "Trainer · run-bbb0",
+  ]);
+
+  await act(async () => { root.unmount(); });
+});
+
 test("compare section: heading count, legend titles, and Clear resets selection", async () => {
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);

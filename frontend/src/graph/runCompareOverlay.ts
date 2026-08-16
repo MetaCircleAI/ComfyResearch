@@ -9,12 +9,15 @@ export function runSeriesColor(index: number): string {
 export type RunLegendEntry = { runId: string; title: string; color: string; hasTest: boolean };
 
 export function buildRunLegend(inputs: RunSeriesInput[]): RunLegendEntry[] {
-  return inputs.map((input, i) => ({
-    runId: input.runId,
-    title: input.label,
-    color: runSeriesColor(i),
-    hasTest: (input.data.test_loss_history ?? []).length > 0,
-  }));
+  return inputs.map((input, i) => {
+    const test = input.data.test_loss_history;
+    return {
+      runId: input.runId,
+      title: input.label,
+      color: runSeriesColor(i),
+      hasTest: Array.isArray(test) && test.length > 0,
+    };
+  });
 }
 
 function toPoints(ys: number[], xs: number[], rowId: string): PlotPoint[] {
@@ -27,15 +30,15 @@ export function buildRunCompareSeries(inputs: RunSeriesInput[]): PlotSeries[] {
   const series: PlotSeries[] = [];
   inputs.forEach((input, i) => {
     const color = runSeriesColor(i);
-    const steps = input.data.step_ticks ?? [];
-    const loss = input.data.loss_history ?? [];
+    const steps = Array.isArray(input.data.step_ticks) ? input.data.step_ticks : [];
+    const loss = Array.isArray(input.data.loss_history) ? input.data.loss_history : [];
     series.push({
       id: input.runId,
       label: input.label,
       color,
       points: toPoints(loss, steps, input.runId),
     });
-    const test = input.data.test_loss_history ?? [];
+    const test = Array.isArray(input.data.test_loss_history) ? input.data.test_loss_history : [];
     if (test.length) {
       series.push({
         id: `${input.runId}:test`,

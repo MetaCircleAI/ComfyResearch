@@ -1560,6 +1560,14 @@ html.cr-node-over-library-delete .cr-nodes-panel::after {
   position: absolute; width: 1px; height: 1px; margin: -1px;
   padding: 0; border: 0; clip: rect(0 0 0 0); overflow: hidden; white-space: nowrap;
 }
+.cr-runs-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cr-runs-panel__header .cr-nodes-panel__title {
+  margin: 0;
+}
 .cr-runs-panel__refresh,
 .cr-runs-panel__icon-btn {
   background: none; border: none; cursor: pointer;
@@ -1567,7 +1575,7 @@ html.cr-node-over-library-delete .cr-nodes-panel::after {
 }
 .cr-runs-panel__refresh:hover, .cr-runs-panel__refresh:focus-visible,
 .cr-runs-panel__icon-btn:hover, .cr-runs-panel__icon-btn:focus-visible {
-  color: var(--cr-text-2); background: var(--cr-surface-2);
+  color: var(--cr-text-2); background: var(--cr-surface-2, var(--cr-surface-1));
 }
 .cr-runs-panel__compare {
   margin-top: 8px; padding: 8px; border-top: 1px solid var(--cr-hairline);
@@ -1592,10 +1600,13 @@ html.cr-node-over-library-delete .cr-nodes-panel::after {
 }
 .cr-runs-panel__row[data-selected] {
   border-left-color: var(--cr-accent);
-  background: var(--cr-surface-2);
+  background: var(--cr-surface-2, var(--cr-surface-1));
 }
 .cr-runs-panel__row-select {
   display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; cursor: pointer;
+}
+.cr-runs-panel__row:has(.cr-runs-panel__row-select input:focus-visible) {
+  outline: 2px solid var(--cr-accent); outline-offset: -2px;
 }
 .cr-runs-panel__row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .cr-runs-panel__row-main { display: flex; align-items: baseline; gap: 8px; }

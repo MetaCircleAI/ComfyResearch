@@ -40,3 +40,22 @@ test("buildRunLegend: one entry per run, colors match series, hasTest flags", ()
   expect(series[0]!.color).toBe(legend[0]!.color);
   expect(series[2]!.color).toBe(legend[1]!.color);
 });
+
+test("wrong-type series payload degrades to empty series instead of throwing", () => {
+  const badInputs = [
+    {
+      runId: "run-bad",
+      label: "Bad Run",
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      data: { loss_history: null, test_loss_history: "oops", step_ticks: 42 } as any,
+    },
+  ];
+  expect(() => buildRunCompareSeries(badInputs)).not.toThrow();
+  expect(() => buildRunLegend(badInputs)).not.toThrow();
+
+  const series = buildRunCompareSeries(badInputs);
+  expect(series).toEqual([{ id: "run-bad", label: "Bad Run", color: runSeriesColor(0), points: [] }]);
+
+  const legend = buildRunLegend(badInputs);
+  expect(legend).toEqual([{ runId: "run-bad", title: "Bad Run", color: runSeriesColor(0), hasTest: false }]);
+});
