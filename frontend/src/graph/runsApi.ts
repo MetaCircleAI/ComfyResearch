@@ -8,6 +8,7 @@ export type RunRow = {
   created_at: number;
   finished_at: number | null;
   trainer_node_id: string;
+  trainer_title: string;
   final_loss: number | null;
   final_test_loss: number | null;
   steps_completed: number | null;
