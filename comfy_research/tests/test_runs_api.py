@@ -28,6 +28,7 @@ def _seed_terminal(status: str = "completed", group: str | None = None) -> str:
         finished_at=now_ms(), group_id=group, trainer_node_id="t1",
         graph=GraphDocument(version=1, nodes=[], edges=[]),
         hyperparams={"t1.trainingSteps": 4},
+        trainer_title="Seeded Trainer",
     )
     run_store.write_run_record(rec)
     run_store.write_results(rec.run_id, {"loss_history": [1.0, 0.5],
@@ -74,6 +75,7 @@ def test_list_filters_and_hyperparam() -> None:
     _seed_terminal("failed", group="g1")
     body = client.get("/api/runs", params={"status": "completed"}).json()
     assert [r["run_id"] for r in body["runs"]] == [a]
+    assert body["runs"][0]["trainer_title"] == "Seeded Trainer"
     body = client.get("/api/runs", params={"hyperparam.t1.trainingSteps": "4"}).json()
     assert len(body["runs"]) == 2
     groups = client.get("/api/runs/groups").json()["groups"]

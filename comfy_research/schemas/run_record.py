@@ -47,6 +47,7 @@ class RunRecord(BaseModel):
     finished_at: float | None = None
     trainer_node_id: str
     device: str = ""
+    trainer_title: str = ""
     error_detail: str = ""
     graph: GraphDocument
     hyperparams: dict[str, Any] = Field(default_factory=dict)

@@ -95,6 +95,8 @@ def build_run_record(
     nodes = strip_result_data(body.nodes)
     trainer = next((n for n in body.nodes if n.id == body.trainer_node_id), None)
     device = str((trainer.data or {}).get("computeDevice", "")) if trainer else ""
+    raw_title = (trainer.data or {}).get("instanceTitle") if trainer else None
+    trainer_title = raw_title.strip() if isinstance(raw_title, str) else ""
     return RunRecord(
         run_id=new_run_id(),
         origin=origin or body.run_origin,
@@ -104,6 +106,7 @@ def build_run_record(
         created_at=now_ms(),
         trainer_node_id=body.trainer_node_id,
         device=device,
+        trainer_title=trainer_title,
         graph=GraphDocument(version=1, nodes=nodes, edges=body.edges),
         hyperparams=flatten_hyperparams(body.nodes),
     )

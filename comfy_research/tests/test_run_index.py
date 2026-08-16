@@ -248,3 +248,45 @@ def test_cursor_pagination_with_nulls(tmp_path, monkeypatch) -> None:
     if non_null_indices and null_indices:
         assert max(non_null_indices) < min(null_indices), \
             "NULL rows should come after non-NULL rows (NULLS LAST)"
+
+
+def test_legacy_index_without_trainer_title_auto_migrates(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("COMFYRESEARCH_RUNS_DIR", str(tmp_path))
+    # Build an index with the PRE-trainer_title schema and one row, bypassing _connect.
+    import sqlite3
+
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(tmp_path / "index.db")
+    conn.executescript(
+        """
+        CREATE TABLE runs (
+          run_id TEXT PRIMARY KEY, group_id TEXT, parent_id TEXT,
+          origin TEXT NOT NULL, status TEXT NOT NULL,
+          created_at REAL NOT NULL, started_at REAL, finished_at REAL,
+          last_heartbeat_at REAL, trainer_node_id TEXT NOT NULL,
+          device TEXT DEFAULT '', error_detail TEXT DEFAULT '',
+          hyperparams_json TEXT NOT NULL DEFAULT '{}',
+          final_loss REAL, final_test_loss REAL, best_test_loss REAL,
+          steps_completed INTEGER, duration_seconds REAL
+        );
+        """
+    )
+    conn.execute(
+        "INSERT INTO runs (run_id, origin, status, created_at, trainer_node_id) "
+        "VALUES ('run-legacy000001', 'human', 'completed', 1.0, 't1')"
+    )
+    conn.commit()
+    conn.close()
+
+    rows, _ = run_index.query_runs(RunQuery())
+    assert [r["run_id"] for r in rows] == ["run-legacy000001"]
+    assert rows[0]["trainer_title"] == ""
+
+
+def test_trainer_title_round_trips_through_index(tmp_path, monkeypatch) -> None:
+    _seed(monkeypatch, tmp_path)
+    rec = _record(status="completed").model_copy(update={"trainer_title": "Grokking Trainer"})
+    run_store.write_run_record(rec)
+    run_index.upsert_run(rec)
+    rows, _ = run_index.query_runs(RunQuery(ids=[rec.run_id]))
+    assert rows[0]["trainer_title"] == "Grokking Trainer"

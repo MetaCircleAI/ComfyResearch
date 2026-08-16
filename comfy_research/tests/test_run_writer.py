@@ -68,3 +68,26 @@ def test_finalize_idempotent(monkeypatch, tmp_path) -> None:
     list(capture_events(iter(_events()), w))
     w.finalize_disconnect()  # no-op after completed
     assert run_store.read_run_record(w.record.run_id).status == "completed"
+
+
+def test_build_run_record_extracts_trainer_title() -> None:
+    from comfy_research.engine.runs.run_writer import build_run_record
+    from comfy_research.schemas.train_request import TrainRequest
+    from comfy_research.tests.train_test_fixtures import minimal_cpu_train_request
+
+    body = minimal_cpu_train_request()
+    for n in body["nodes"]:
+        if n["id"] == body["trainer_node_id"]:
+            n["data"] = {**n["data"], "instanceTitle": "My Trainer"}
+    rec = build_run_record(TrainRequest.model_validate(body))
+    assert rec.trainer_title == "My Trainer"
+
+    rec2 = build_run_record(TrainRequest.model_validate(minimal_cpu_train_request()))
+    assert rec2.trainer_title == ""
+
+    body3 = minimal_cpu_train_request()
+    for n in body3["nodes"]:
+        if n["id"] == body3["trainer_node_id"]:
+            n["data"] = {**n["data"], "instanceTitle": None}
+    rec3 = build_run_record(TrainRequest.model_validate(body3))
+    assert rec3.trainer_title == ""  # None must not become the string "None"

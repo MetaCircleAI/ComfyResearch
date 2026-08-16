@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 _COLUMNS = (
     "run_id", "group_id", "parent_id", "origin", "status", "created_at",
     "started_at", "finished_at", "last_heartbeat_at", "trainer_node_id",
-    "device", "error_detail", "hyperparams_json", "final_loss",
+    "device", "trainer_title", "error_detail", "hyperparams_json", "final_loss",
     "final_test_loss", "best_test_loss", "steps_completed", "duration_seconds",
 )
 _ORDERABLE = {"created_at", "finished_at", "final_loss", "final_test_loss",
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS runs (
   origin TEXT NOT NULL, status TEXT NOT NULL,
   created_at REAL NOT NULL, started_at REAL, finished_at REAL,
   last_heartbeat_at REAL, trainer_node_id TEXT NOT NULL,
-  device TEXT DEFAULT '', error_detail TEXT DEFAULT '',
+  device TEXT DEFAULT '', trainer_title TEXT DEFAULT '', error_detail TEXT DEFAULT '',
   hyperparams_json TEXT NOT NULL DEFAULT '{}',
   final_loss REAL, final_test_loss REAL, best_test_loss REAL,
   steps_completed INTEGER, duration_seconds REAL
@@ -47,6 +47,9 @@ def _connect() -> sqlite3.Connection:
     conn = sqlite3.connect(index_path(), timeout=5)
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(_SCHEMA)
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(runs)")}
+    if "trainer_title" not in cols:
+        conn.execute("ALTER TABLE runs ADD COLUMN trainer_title TEXT DEFAULT ''")
     return conn
 
 
@@ -63,7 +66,7 @@ def upsert_run(rec: RunRecord, summary: dict | None = None) -> None:
                 f"VALUES ({','.join('?' * len(_COLUMNS))})",
                 (rec.run_id, rec.group_id, rec.parent_id, rec.origin, rec.status,
                  rec.created_at, rec.started_at, rec.finished_at, now_ms(),
-                 rec.trainer_node_id, rec.device, rec.error_detail,
+                 rec.trainer_node_id, rec.device, rec.trainer_title, rec.error_detail,
                  json.dumps(rec.hyperparams), s.get("final_loss"),
                  s.get("final_test_loss"), s.get("best_test_loss"),
                  s.get("steps_completed"), duration),
