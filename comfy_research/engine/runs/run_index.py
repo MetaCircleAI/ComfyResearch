@@ -49,7 +49,10 @@ def _connect() -> sqlite3.Connection:
     conn.executescript(_SCHEMA)
     cols = {row[1] for row in conn.execute("PRAGMA table_info(runs)")}
     if "trainer_title" not in cols:
-        conn.execute("ALTER TABLE runs ADD COLUMN trainer_title TEXT DEFAULT ''")
+        try:
+            conn.execute("ALTER TABLE runs ADD COLUMN trainer_title TEXT DEFAULT ''")
+        except sqlite3.OperationalError:
+            pass
     return conn
 
 
