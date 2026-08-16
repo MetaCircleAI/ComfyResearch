@@ -138,7 +138,9 @@ def test_path_traversal_shaped_run_id_never_500s() -> None:
         if resp.status_code == 400:
             assert resp.json()["detail"]["code"] == "invalid_run_id"
     resp = client.post("/api/runs/..%2Fx/abort")
-    assert resp.status_code in (400, 404), resp.text
+    assert resp.status_code in (400, 404, 405), resp.text
+    if resp.status_code == 400:
+        assert resp.json()["detail"]["code"] == "invalid_run_id"
 
 
 def test_malformed_run_id_path_param_returns_400_not_500() -> None:
