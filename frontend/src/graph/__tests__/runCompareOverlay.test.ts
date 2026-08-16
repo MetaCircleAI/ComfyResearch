@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { buildRunCompareSeries } from "../runCompareOverlay";
+import { buildRunCompareSeries, buildRunLegend, runSeriesColor } from "../runCompareOverlay";
 
 test("one solid series per run, dashed test series, distinct colors", () => {
   const series = buildRunCompareSeries([
@@ -22,4 +22,21 @@ test("falls back to index when step_ticks missing", () => {
     { runId: "run-c", label: "run-c", data: { loss_history: [5, 4], step_ticks: [] } },
   ]);
   expect(s.points.map((p) => p.x)).toEqual([0, 1]);
+});
+
+test("buildRunLegend: one entry per run, colors match series, hasTest flags", () => {
+  const inputs = [
+    { runId: "run-a", label: "Trainer A",
+      data: { loss_history: [1], test_loss_history: [2], step_ticks: [0] } },
+    { runId: "run-b", label: "Trainer B",
+      data: { loss_history: [3], test_loss_history: [], step_ticks: [0] } },
+  ];
+  const legend = buildRunLegend(inputs);
+  expect(legend).toEqual([
+    { runId: "run-a", title: "Trainer A", color: runSeriesColor(0), hasTest: true },
+    { runId: "run-b", title: "Trainer B", color: runSeriesColor(1), hasTest: false },
+  ]);
+  const series = buildRunCompareSeries(inputs);
+  expect(series[0]!.color).toBe(legend[0]!.color);
+  expect(series[2]!.color).toBe(legend[1]!.color);
 });

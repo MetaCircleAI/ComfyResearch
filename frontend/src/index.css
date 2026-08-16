@@ -1569,6 +1569,18 @@ html.cr-node-over-library-delete .cr-nodes-panel::after {
 .cr-runs-panel__icon-btn:hover, .cr-runs-panel__icon-btn:focus-visible {
   color: var(--cr-text-2); background: var(--cr-surface-2);
 }
+.cr-runs-panel__compare {
+  margin-top: 8px; padding: 8px; border-top: 1px solid var(--cr-hairline);
+}
+.cr-runs-panel__compare .cr-tviz-chart { width: 100%; height: auto; }
+.cr-runs-panel__compare-header {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 500; color: var(--cr-text-2); margin-bottom: 6px;
+}
+.cr-runs-panel__legend { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.cr-runs-panel__legend-entry {
+  display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--cr-text-2);
+}
 .cr-runs-panel__group {
   display: flex;
   flex-direction: column;

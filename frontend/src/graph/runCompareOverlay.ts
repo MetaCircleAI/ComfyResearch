@@ -1,6 +1,21 @@
 import { SERIES_COLORS, type PlotPoint, type PlotSeries } from "./sweepVizPlot";
 
-type RunSeriesInput = { runId: string; label: string; data: Record<string, number[]> };
+export type RunSeriesInput = { runId: string; label: string; data: Record<string, number[]> };
+
+export function runSeriesColor(index: number): string {
+  return SERIES_COLORS[index % SERIES_COLORS.length]!;
+}
+
+export type RunLegendEntry = { runId: string; title: string; color: string; hasTest: boolean };
+
+export function buildRunLegend(inputs: RunSeriesInput[]): RunLegendEntry[] {
+  return inputs.map((input, i) => ({
+    runId: input.runId,
+    title: input.label,
+    color: runSeriesColor(i),
+    hasTest: (input.data.test_loss_history ?? []).length > 0,
+  }));
+}
 
 function toPoints(ys: number[], xs: number[], rowId: string): PlotPoint[] {
   return ys
@@ -11,7 +26,7 @@ function toPoints(ys: number[], xs: number[], rowId: string): PlotPoint[] {
 export function buildRunCompareSeries(inputs: RunSeriesInput[]): PlotSeries[] {
   const series: PlotSeries[] = [];
   inputs.forEach((input, i) => {
-    const color = SERIES_COLORS[i % SERIES_COLORS.length]!;
+    const color = runSeriesColor(i);
     const steps = input.data.step_ticks ?? [];
     const loss = input.data.loss_history ?? [];
     series.push({

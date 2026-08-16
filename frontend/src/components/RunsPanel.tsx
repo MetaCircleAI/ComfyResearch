@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { buildRunCompareSeries } from "../graph/runCompareOverlay";
+import { buildRunCompareSeries, buildRunLegend, type RunSeriesInput } from "../graph/runCompareOverlay";
 import { formatDuration, formatRelativeTime, runDisplayTitle } from "../graph/runFormat";
 import { deleteRun, fetchRunMetrics, fetchRuns, type RunRow } from "../graph/runsApi";
 import { SweepVizLinePlot } from "./nodes/SweepVizLinePlot";
@@ -50,8 +50,11 @@ export function RunsPanel({
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [selectedRunIds, setSelectedRunIds] = useState<Set<string>>(new Set());
-  const [compareSeries, setCompareSeries] = useState<ReturnType<typeof buildRunCompareSeries>>([]);
+  const [compareInputs, setCompareInputs] = useState<RunSeriesInput[]>([]);
   const metricsCacheRef = useRef(new Map<string, Record<string, number[]>>());
+
+  const compareSeries = useMemo(() => buildRunCompareSeries(compareInputs), [compareInputs]);
+  const legend = useMemo(() => buildRunLegend(compareInputs), [compareInputs]);
 
   const onToggleSelect = useCallback((runId: string) => {
     setSelectedRunIds((prev) => {
@@ -86,7 +89,7 @@ export function RunsPanel({
 
   useEffect(() => {
     if (selectedRunIds.size === 0) {
-      setCompareSeries([]);
+      setCompareInputs([]);
       return;
     }
     let cancelled = false;
@@ -111,10 +114,12 @@ export function RunsPanel({
     )
       .then((results) => {
         if (cancelled) return;
-        setCompareSeries(
-          buildRunCompareSeries(
-            results.map((r) => ({ runId: r.runId, label: r.runId, data: r.data })),
-          ),
+        setCompareInputs(
+          results.map((r) => {
+            const row = rows.find((row) => row.run_id === r.runId);
+            const label = row ? runDisplayTitle(row) : runDisplayTitle({ run_id: r.runId });
+            return { runId: r.runId, label, data: r.data };
+          }),
         );
       })
       .catch((e: Error) => {
@@ -228,18 +233,43 @@ export function RunsPanel({
       })}
       {selectedRunIds.size > 0 ? (
         <section className="cr-runs-panel__compare">
+          <header className="cr-runs-panel__compare-header">
+            <span>Compare ({selectedRunIds.size})</span>
+            <button
+              type="button"
+              className="cr-runs-panel__icon-btn"
+              onClick={() => setSelectedRunIds(new Set())}
+            >
+              Clear
+            </button>
+          </header>
           <SweepVizLinePlot
             chartId="runs-compare"
             series={compareSeries}
             xKey="step"
             xIsNumeric
-            legendSummary={`${compareSeries.length} series`}
+            legendSummary=""
             yAxisLabel="loss"
             logScaleX={false}
             logScaleY
             showMarkers={false}
-            showLegendList
+            showLegendList={false}
           />
+          <ul className="cr-runs-panel__legend">
+            {legend.map((entry) => (
+              <li key={entry.runId} className="cr-runs-panel__legend-entry">
+                <svg width="18" height="8" aria-hidden="true">
+                  <line x1="0" y1="4" x2="18" y2="4" stroke={entry.color} strokeWidth="2" />
+                </svg>
+                {entry.hasTest ? (
+                  <svg width="18" height="8" aria-hidden="true">
+                    <line x1="0" y1="4" x2="18" y2="4" stroke={entry.color} strokeWidth="2" strokeDasharray="3 2" />
+                  </svg>
+                ) : null}
+                <span>{entry.title}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
     </aside>

@@ -26,10 +26,13 @@ let host: HTMLDivElement;
 beforeEach(() => {
   host = document.createElement("div");
   document.body.appendChild(host);
-  vi.stubGlobal("fetch", vi.fn(async () => ({
-    ok: true,
-    json: async () => RUNS,
-  })) as unknown as typeof fetch);
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (/\/api\/runs\/[^/]+\/metrics/.test(url)) {
+      return { ok: true, json: async () => ({ source: "test", data: { loss_history: [1, 2], step_ticks: [0, 1] } }) };
+    }
+    return { ok: true, json: async () => RUNS };
+  }) as unknown as typeof fetch);
 });
 
 afterEach(() => {
@@ -199,6 +202,66 @@ test("refresh re-fetches metrics for a live selected run but reuses the cache fo
   expect(metricsCalls["run-live0000001"]).toBeGreaterThan(liveCallsBeforeRefresh);
   // the terminal run's metrics are immutable, so the cache is reused
   expect(metricsCalls["run-done0000001"]).toBe(1);
+
+  await act(async () => { root.unmount(); });
+});
+
+test("compare section: heading count, legend titles, and Clear resets selection", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    const m = /\/api\/runs\/([^/]+)\/metrics/.exec(url);
+    if (m) {
+      return { ok: true, json: async () => ({ source: "test", data: { loss_history: [1, 2], step_ticks: [0, 1] } }) };
+    }
+    return { ok: true, json: async () => RUNS };
+  }) as unknown as typeof fetch);
+
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(<RunsPanel onOpenRunGraph={() => {}} />);
+  });
+  await act(async () => { await Promise.resolve(); });
+
+  const toggle = host.querySelector<HTMLButtonElement>('[data-testid="run-group-toggle-sweep-1"]');
+  await act(async () => { toggle!.click(); });
+
+  const checkboxA = host.querySelector<HTMLInputElement>('[aria-label="Compare Trainer A"]');
+  const checkboxB = host.querySelector<HTMLInputElement>('[aria-label="Compare run-bbb0…"]');
+  expect(checkboxA).not.toBeNull();
+  expect(checkboxB).not.toBeNull();
+
+  const flush = async () => {
+    for (let i = 0; i < 8; i++) {
+      await Promise.resolve();
+    }
+  };
+
+  await act(async () => {
+    checkboxA!.click();
+    await flush();
+  });
+  await act(async () => {
+    checkboxB!.click();
+    await flush();
+  });
+
+  const compareSection = host.querySelector(".cr-runs-panel__compare");
+  expect(compareSection).not.toBeNull();
+  expect(compareSection!.textContent).toContain("Compare (2)");
+
+  const legendItems = Array.from(host.querySelectorAll(".cr-runs-panel__legend-entry"));
+  expect(legendItems.length).toBe(2);
+  expect(legendItems.map((li) => li.textContent)).toEqual(["Trainer A", "run-bbb0…"]);
+
+  const clearBtn = Array.from(host.querySelectorAll("button")).find((b) => b.textContent === "Clear");
+  expect(clearBtn).not.toBeUndefined();
+  await act(async () => {
+    clearBtn!.click();
+    await flush();
+  });
+
+  expect(host.querySelectorAll("[data-selected]").length).toBe(0);
+  expect(host.querySelector(".cr-runs-panel__compare")).toBeNull();
 
   await act(async () => { root.unmount(); });
 });
