@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { buildRunCompareSeries } from "../graph/runCompareOverlay";
+import { formatDuration, formatRelativeTime, runDisplayTitle } from "../graph/runFormat";
 import { deleteRun, fetchRunMetrics, fetchRuns, type RunRow } from "../graph/runsApi";
 import { SweepVizLinePlot } from "./nodes/SweepVizLinePlot";
 
@@ -31,6 +32,13 @@ function groupRuns(rows: RunRow[]): RunGroup[] {
     groups.push({ key, label: key, rows: groupRows, collapsedByDefault: collapsed });
   }
   return groups;
+}
+
+function groupSummary(rows: RunRow[]): string {
+  const finite = rows.map((r) => r.final_loss).filter((v): v is number => v != null && Number.isFinite(v));
+  const count = `${rows.length} run${rows.length === 1 ? "" : "s"}`;
+  if (!finite.length) return count;
+  return `${count} · best ${Math.min(...finite).toPrecision(3)}`;
 }
 
 export function RunsPanel({
@@ -123,9 +131,19 @@ export function RunsPanel({
     <aside className="cr-nodes-panel" aria-label="Runs">
       <header className="cr-nodes-panel__header">
         <span>Runs</span>
-        <button type="button" onClick={load}>Refresh</button>
+        <button
+          type="button"
+          className="cr-runs-panel__refresh"
+          aria-label="Refresh"
+          onClick={load}
+        >
+          ↻
+        </button>
       </header>
       {error ? <p className="cr-runs-panel__error">{error}</p> : null}
+      {!error && rows.length === 0 ? (
+        <p className="cr-runs-panel__empty">Run a training to see it here.</p>
+      ) : null}
       {groups.map((group) => {
         const isExpanded = expanded[group.key] ?? !group.collapsedByDefault;
         return (
@@ -133,39 +151,77 @@ export function RunsPanel({
             {group.key ? (
               <button
                 type="button"
+                className="cr-runs-panel__group-toggle"
                 data-testid={`run-group-toggle-${group.key}`}
                 onClick={() => setExpanded((s) => ({ ...s, [group.key]: !isExpanded }))}
               >
-                {isExpanded ? "▾" : "▸"} {group.label} ({group.rows.length})
+                <span className="cr-runs-panel__chevron" data-expanded={isExpanded}>▸</span>
+                <span className="cr-runs-panel__group-label">{group.label}</span>
+                <span className="cr-runs-panel__group-summary">{groupSummary(group.rows)}</span>
               </button>
             ) : null}
             {isExpanded
-              ? group.rows.map((row) => (
-                  <div key={row.run_id} className="cr-runs-panel__row" data-status={row.status}>
-                    <input
-                      type="checkbox"
-                      checked={selectedRunIds.has(row.run_id)}
-                      onChange={() => onToggleSelect(row.run_id)}
-                      aria-label={`Compare ${row.run_id}`}
-                    />
-                    <span className="cr-runs-panel__status-dot" data-status={row.status} />
-                    <button type="button" onClick={() => onOpenRunGraph(row.run_id)}>
-                      {row.run_id}
-                    </button>
-                    <span>{row.status}</span>
-                    <span>{row.final_loss != null ? row.final_loss.toPrecision(3) : "—"}</span>
-                    {TERMINAL_DELETABLE.has(row.status) ? (
-                      <button type="button" aria-label={`Delete ${row.run_id}`}
-                        onClick={() => {
-                          void deleteRun(row.run_id)
-                            .then(load)
-                            .catch((e: Error) => setError(e.message));
-                        }}>
-                        ✕
-                      </button>
-                    ) : null}
-                  </div>
-                ))
+              ? group.rows.map((row) => {
+                  const title = runDisplayTitle(row);
+                  const selected = selectedRunIds.has(row.run_id);
+                  const duration = formatDuration(row.duration_seconds);
+                  return (
+                    <div
+                      key={row.run_id}
+                      className="cr-runs-panel__row"
+                      data-status={row.status}
+                      data-selected={selected || undefined}
+                      title={row.run_id}
+                    >
+                      <label className="cr-runs-panel__row-select">
+                        <input
+                          type="checkbox"
+                          className="cr-visually-hidden"
+                          checked={selected}
+                          onChange={() => onToggleSelect(row.run_id)}
+                          aria-label={`Compare ${title}`}
+                        />
+                        <span className="cr-runs-panel__status-dot" data-status={row.status} />
+                        <span className="cr-runs-panel__row-text">
+                          <span className="cr-runs-panel__row-main">
+                            <span className="cr-runs-panel__title">{title}</span>
+                            <span className="cr-runs-panel__loss">
+                              {row.final_loss != null ? row.final_loss.toPrecision(3) : "—"}
+                            </span>
+                          </span>
+                          <span className="cr-runs-panel__row-sub">
+                            {formatRelativeTime(row.created_at)}
+                            {duration ? ` · ${duration}` : ""}
+                          </span>
+                        </span>
+                      </label>
+                      <span className="cr-runs-panel__actions">
+                        <button
+                          type="button"
+                          className="cr-runs-panel__icon-btn"
+                          aria-label={`Open graph for ${title}`}
+                          onClick={() => onOpenRunGraph(row.run_id)}
+                        >
+                          ↗
+                        </button>
+                        {TERMINAL_DELETABLE.has(row.status) ? (
+                          <button
+                            type="button"
+                            className="cr-runs-panel__icon-btn"
+                            aria-label={`Delete ${title}`}
+                            onClick={() => {
+                              void deleteRun(row.run_id)
+                                .then(load)
+                                .catch((e: Error) => setError(e.message));
+                            }}
+                          >
+                            ✕
+                          </button>
+                        ) : null}
+                      </span>
+                    </div>
+                  );
+                })
               : null}
           </section>
         );

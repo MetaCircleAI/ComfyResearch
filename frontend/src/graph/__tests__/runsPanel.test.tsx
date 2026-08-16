@@ -7,14 +7,16 @@ import { RunsPanel } from "../../components/RunsPanel";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+const NOW = Date.now();
+
 const RUNS = {
   runs: [
-    { run_id: "run-aaa", group_id: null, origin: "human", status: "completed",
-      created_at: 1, finished_at: 2, trainer_node_id: "t1", final_loss: 0.25,
-      final_test_loss: null, steps_completed: 4, duration_seconds: 1.5, hyperparams: {} },
-    { run_id: "run-bbb", group_id: "sweep-1", origin: "sweep", status: "failed",
-      created_at: 3, finished_at: 4, trainer_node_id: "t1", final_loss: null,
-      final_test_loss: null, steps_completed: 0, duration_seconds: null, hyperparams: {} },
+    { run_id: "run-aaa000000001", group_id: null, origin: "human", status: "completed",
+      created_at: NOW, finished_at: NOW + 1, trainer_node_id: "t1", trainer_title: "Trainer A",
+      final_loss: 0.25, final_test_loss: null, steps_completed: 4, duration_seconds: 1.5, hyperparams: {} },
+    { run_id: "run-bbb000000001", group_id: "sweep-1", origin: "sweep", status: "failed",
+      created_at: NOW, finished_at: NOW + 1, trainer_node_id: "t1", trainer_title: "",
+      final_loss: null, final_test_loss: null, steps_completed: 0, duration_seconds: null, hyperparams: {} },
   ],
   next_cursor: null,
 };
@@ -41,14 +43,55 @@ test("renders run rows grouped, sweep group collapsed by default", async () => {
     root.render(<RunsPanel onOpenRunGraph={() => {}} />);
   });
   await act(async () => { await Promise.resolve(); });
-  expect(host.textContent).toContain("run-aaa");
+
+  expect(host.textContent).toContain("Trainer A");
+  expect(host.textContent).not.toContain("run-aaa000000001");
   expect(host.textContent).toContain("sweep-1");
   // collapsed group hides its member row until expanded
-  expect(host.textContent).not.toContain("run-bbb");
+  expect(host.textContent).not.toContain("run-bbb0…");
+
   const toggle = host.querySelector<HTMLButtonElement>('[data-testid="run-group-toggle-sweep-1"]');
   expect(toggle).not.toBeNull();
+  expect(toggle!.textContent).toContain("1 run");
+
   await act(async () => { toggle!.click(); });
-  expect(host.textContent).toContain("run-bbb");
+  expect(host.textContent).toContain("run-bbb0…");
+
+  const checkboxA = host.querySelector<HTMLInputElement>('[aria-label="Compare Trainer A"]');
+  expect(checkboxA).not.toBeNull();
+  const rowA = checkboxA!.closest(".cr-runs-panel__row");
+  expect(rowA).not.toBeNull();
+  expect(rowA!.getAttribute("data-selected")).toBeNull();
+  await act(async () => { checkboxA!.click(); });
+  expect(rowA!.getAttribute("data-selected")).toBe("true");
+
+  expect(host.querySelector('button[aria-label="Open graph for Trainer A"]')).not.toBeNull();
+  expect(host.querySelector('button[aria-label="Delete Trainer A"]')).not.toBeNull();
+
+  expect(host.textContent).toMatch(/ago|just now/);
+
+  expect(host.querySelector('button[aria-label="Refresh"]')).not.toBeNull();
+  expect(
+    Array.from(host.querySelectorAll("button")).some((b) => b.textContent === "Refresh"),
+  ).toBe(false);
+
+  await act(async () => { root.unmount(); });
+});
+
+test("shows the empty state when there are no runs", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ runs: [], next_cursor: null }),
+  })) as unknown as typeof fetch);
+
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(<RunsPanel onOpenRunGraph={() => {}} />);
+  });
+  await act(async () => { await Promise.resolve(); });
+
+  expect(host.textContent).toContain("Run a training to see it here.");
+
   await act(async () => { root.unmount(); });
 });
 
@@ -72,7 +115,7 @@ test("surfaces an error and keeps the row when deleting a run fails", async () =
   });
   await act(async () => { await Promise.resolve(); });
 
-  const deleteBtn = host.querySelector<HTMLButtonElement>('[aria-label="Delete run-aaa"]');
+  const deleteBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Delete Trainer A"]');
   expect(deleteBtn).not.toBeNull();
   await act(async () => {
     deleteBtn!.click();
@@ -84,7 +127,7 @@ test("surfaces an error and keeps the row when deleting a run fails", async () =
   expect(errorEl).not.toBeNull();
   expect(errorEl!.textContent).toContain("boom");
   // the row must still be present since the delete failed
-  expect(host.textContent).toContain("run-aaa");
+  expect(host.textContent).toContain("Trainer A");
 
   await act(async () => { root.unmount(); });
 });
@@ -92,12 +135,12 @@ test("surfaces an error and keeps the row when deleting a run fails", async () =
 test("refresh re-fetches metrics for a live selected run but reuses the cache for a terminal one", async () => {
   const runsBody = {
     runs: [
-      { run_id: "run-live", group_id: null, origin: "human", status: "running",
-        created_at: 1, finished_at: null, trainer_node_id: "t1", final_loss: null,
-        final_test_loss: null, steps_completed: 2, duration_seconds: null, hyperparams: {} },
-      { run_id: "run-done", group_id: null, origin: "human", status: "completed",
-        created_at: 1, finished_at: 2, trainer_node_id: "t1", final_loss: 0.1,
-        final_test_loss: null, steps_completed: 4, duration_seconds: 1, hyperparams: {} },
+      { run_id: "run-live0000001", group_id: null, origin: "human", status: "running",
+        created_at: NOW, finished_at: null, trainer_node_id: "t1", trainer_title: "Live Trainer",
+        final_loss: null, final_test_loss: null, steps_completed: 2, duration_seconds: null, hyperparams: {} },
+      { run_id: "run-done0000001", group_id: null, origin: "human", status: "completed",
+        created_at: NOW, finished_at: NOW + 1, trainer_node_id: "t1", trainer_title: "Done Trainer",
+        final_loss: 0.1, final_test_loss: null, steps_completed: 4, duration_seconds: 1, hyperparams: {} },
     ],
     next_cursor: null,
   };
@@ -121,8 +164,8 @@ test("refresh re-fetches metrics for a live selected run but reuses the cache fo
   });
   await act(async () => { await Promise.resolve(); });
 
-  const liveCheckbox = host.querySelector<HTMLInputElement>('[aria-label="Compare run-live"]');
-  const doneCheckbox = host.querySelector<HTMLInputElement>('[aria-label="Compare run-done"]');
+  const liveCheckbox = host.querySelector<HTMLInputElement>('[aria-label="Compare Live Trainer"]');
+  const doneCheckbox = host.querySelector<HTMLInputElement>('[aria-label="Compare Done Trainer"]');
   expect(liveCheckbox).not.toBeNull();
   expect(doneCheckbox).not.toBeNull();
 
@@ -141,13 +184,11 @@ test("refresh re-fetches metrics for a live selected run but reuses the cache fo
     await flush();
   });
 
-  expect(metricsCalls["run-live"]).toBeGreaterThanOrEqual(1);
-  expect(metricsCalls["run-done"]).toBe(1);
-  const liveCallsBeforeRefresh = metricsCalls["run-live"]!;
+  expect(metricsCalls["run-live0000001"]).toBeGreaterThanOrEqual(1);
+  expect(metricsCalls["run-done0000001"]).toBe(1);
+  const liveCallsBeforeRefresh = metricsCalls["run-live0000001"]!;
 
-  const refreshBtn = Array.from(host.querySelectorAll("button")).find(
-    (b) => b.textContent === "Refresh",
-  );
+  const refreshBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Refresh"]');
   expect(refreshBtn).toBeTruthy();
   await act(async () => {
     refreshBtn!.click();
@@ -155,9 +196,9 @@ test("refresh re-fetches metrics for a live selected run but reuses the cache fo
   });
 
   // the live run's metrics must be refetched since its history can still grow
-  expect(metricsCalls["run-live"]).toBeGreaterThan(liveCallsBeforeRefresh);
+  expect(metricsCalls["run-live0000001"]).toBeGreaterThan(liveCallsBeforeRefresh);
   // the terminal run's metrics are immutable, so the cache is reused
-  expect(metricsCalls["run-done"]).toBe(1);
+  expect(metricsCalls["run-done0000001"]).toBe(1);
 
   await act(async () => { root.unmount(); });
 });
