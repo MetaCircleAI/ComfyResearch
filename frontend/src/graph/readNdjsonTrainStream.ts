@@ -99,7 +99,8 @@ export async function readNdjsonTrainStream(
       | TrainStreamPaused
       | TrainStreamAborted
       | TrainStreamError
-      | { type: "remote_session" };
+      | { type: "remote_session" }
+      | { type: "run_registered"; run_id: string };
     if (ev.type === "complete") complete = ev;
     else if (ev.type === "paused") paused = ev;
     else if (ev.type === "aborted") aborted = true;
@@ -109,6 +110,8 @@ export async function readNdjsonTrainStream(
     else if (ev.type === "metrics") options?.onMetrics?.(ev);
     else if (ev.type === "remote_session") {
       options?.onRemoteSession?.();
+    } else if (ev.type === "run_registered") {
+      // No-op: run id is not currently surfaced to the UI.
     } else onProgress(ev as TrainStreamProgress);
   };
 

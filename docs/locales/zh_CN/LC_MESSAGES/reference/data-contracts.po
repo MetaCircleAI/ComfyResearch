@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Comfy Research \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-27 19:58+0800\n"
+"POT-Creation-Date: 2026-08-15 20:07+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -192,6 +192,204 @@ msgid ""
 msgstr "作为规范文件名时，Template ID 不得为空，也不得包含斜杠、反斜杠或以点开头。"
 
 #: ../../en/reference/data-contracts.md:69
+msgid "Run store (`data/runs/`)"
+msgstr "运行存储（`data/runs/`）"
+
+#: ../../en/reference/data-contracts.md:71
+msgid ""
+"Each training run started through `POST /api/train` or `POST /api/runs` "
+"gets its own directory, keyed by `run_id`:"
+msgstr "每个通过 `POST /api/train` 或 `POST /api/runs` 启动的训练运行都拥有自己的目录，以 `run_id` 为键："
+
+#: ../../en/reference/data-contracts.md:85
+#, python-brace-format
+msgid ""
+"`run.json` is written atomically (`write_run_record`) on every status "
+"transition. `metrics.ndjson` is append-only: each line is one delta row "
+"(`{\"idx\", \"loss\", ...}`), covering only the metric indices not "
+"already written, so appends stay O(1) instead of re-writing the whole "
+"cumulative history on every event. `results.json` is written once, at the"
+" run's terminal event."
+msgstr ""
+"`run.json` 在每次状态转换时原子写入（`write_run_record`）。`metrics.ndjson` "
+"只追加：每行是一条增量行（`{\"idx\", \"loss\", ...}`），只覆盖尚未写入的指标索引，因此追加保持 "
+"O(1)，而不是在每个事件上重写整个累积历史。`results.json` 只在运行的终止事件时写入一次。"
+
+#: ../../en/reference/data-contracts.md:92
+msgid "Metrics authority rule"
+msgstr "指标权威规则"
+
+#: ../../en/reference/data-contracts.md:94
+#, python-brace-format
+msgid ""
+"`results.json` wins over `metrics.ndjson` whenever it is present: "
+"`load_series()` returns `results.json`'s content if the file exists and "
+"parses, otherwise it rebuilds the series (`loss_history`, "
+"`test_loss_history`, `reg_loss_history`, `step_ticks`, `epoch_ticks`) "
+"from `metrics.ndjson`. `GET /api/runs/{run_id}/metrics` reports which "
+"source won as `\"source\": \"results\" | \"ndjson\"`. This is the single "
+"rule used everywhere a run's metrics are read: the API, index rebuild, "
+"and stale-run reconciliation all call the same `load_series()` function, "
+"so they never disagree about which file is authoritative."
+msgstr ""
+"只要 `results.json` 存在，它就优先于 `metrics.ndjson`：`load_series()` "
+"在该文件存在且能解析时返回其内容，否则从 `metrics.ndjson` "
+"重建序列（`loss_history`、`test_loss_history`、`reg_loss_history`、`step_ticks`、`epoch_ticks`）。`GET"
+" /api/runs/{run_id}/metrics` 会以 `\"source\": \"results\" | \"ndjson\"` "
+"报告哪个来源生效。这是读取运行指标时到处使用的唯一规则：API、索引重建和过期运行的调解都调用同一个 `load_series()` "
+"函数，因此它们永远不会在哪个文件是权威来源上产生分歧。"
+
+#: ../../en/reference/data-contracts.md:104
+msgid "`index.db` is rebuildable, never authoritative"
+msgstr "`index.db` 可重建，从不是权威来源"
+
+#: ../../en/reference/data-contracts.md:106
+msgid ""
+"`data/runs/index.db` is a SQLite index over the fields needed to list, "
+"filter, and sort runs quickly. It is derived entirely from the `run.json`"
+" and metrics files in each run directory, and `rebuild_index()` in "
+"`comfy_research/engine/runs/run_index.py` can fully regenerate it at any "
+"time by replaying every `data/runs/run-*/run.json`. A `run.json` that "
+"fails to parse is not skipped during rebuild: it is indexed with a "
+"synthetic `unreadable` status so it stays visible (and deletable) instead"
+" of disappearing from listings."
+msgstr ""
+"`data/runs/index.db` 是围绕列出、过滤和排序运行所需字段建立的 SQLite 索引。它完全派生自每个运行目录中的 "
+"`run.json` 和指标文件，`comfy_research/engine/runs/run_index.py` 中的 "
+"`rebuild_index()` 可以在任何时候通过重放每个 `data/runs/run-*/run.json` 来完全重新生成它。解析失败的"
+" `run.json` 在重建期间不会被跳过：它会以合成的 `unreadable` 状态被索引，使其保持可见（且可删除），而不是从列表中消失。"
+
+#: ../../en/reference/data-contracts.md:115
+msgid ""
+"`rebuild_index()` is wired into the server startup lifespan "
+"(`comfy_research/main.py`), which detects two recovery cases and rebuilds"
+" automatically before serving traffic: a missing or corrupt `index.db` (a"
+" `sqlite3.DatabaseError` opening it), and an index whose row count is "
+"lower than the number of `run-*/run.json` directories actually on disk. "
+"It also runs on demand from `scripts/rebuild_run_index.py`. What runs "
+"automatically after every async-submitted run finishes, in addition to "
+"startup, is `reconcile_stale_running()` (marks stuck `running`/`queued` "
+"rows `crashed`) and the retention GC; both of those read and update "
+"existing index rows rather than rebuilding the whole file. Never hand-"
+"edit `index.db` directly either way: any edit not reflected in the "
+"corresponding `run.json` is discarded the next time the index is rebuilt,"
+" and in the meantime it only leaves the index and the files it's supposed"
+" to mirror disagreeing."
+msgstr ""
+"`rebuild_index()` "
+"已接入服务器启动生命周期（`comfy_research/main.py`），它会检测两种恢复场景并在开始提供服务前自动重建：`index.db`"
+" 缺失或损坏（打开时抛出 `sqlite3.DatabaseError`），以及索引行数低于磁盘上实际存在的 `run-*/run.json` "
+"目录数量。它也可以通过 `scripts/rebuild_run_index.py` "
+"按需运行。除了启动时之外，每个异步提交的运行结束后自动运行的是 `reconcile_stale_running()`（将卡住的 "
+"`running`/`queued` 行标记为 `crashed`）和保留 "
+"GC；这两者都是读取并更新现有索引行，而不是重建整个文件。无论哪种情况都不要直接手工编辑 `index.db`：任何未反映在对应 "
+"`run.json` 中的编辑，都会在索引下次重建时被丢弃，同时它只会让索引与它本应镜像的文件之间产生分歧。"
+
+#: ../../en/reference/data-contracts.md:129
+msgid "What is never persisted"
+msgstr "从不持久化的内容"
+
+#: ../../en/reference/data-contracts.md:131
+msgid ""
+"The run store keeps only training-loop metrics and lightweight metadata. "
+"The following are stripped before anything is written to `data/runs/`:"
+msgstr "运行存储只保留训练循环指标和轻量元数据。以下内容会在写入 `data/runs/` 之前被剥离："
+
+#: ../../en/reference/data-contracts.md:134
+msgid ""
+"**Checkpoints** (`checkpoint_b64` is stripped from both the graph "
+"snapshot in `run.json` (`RUN_RESULT_DATA_KEYS`) and the terminal payload "
+"in `results.json` (`_RESULT_STRIP_KEYS`); it never appears in "
+"`metrics.ndjson` because that file only ever receives per-step metric "
+"rows, not checkpoint data). `memoryCheckpoint_b64`, the "
+"`model_checkpoint` node's separate memory-checkpoint field used on both "
+"local and remote runs, is a different key, stripped only from the "
+"`run.json` graph snapshot (also via `RUN_RESULT_DATA_KEYS`); it is not "
+"part of `_RESULT_STRIP_KEYS`, but it also never appears in the trainer's "
+"terminal event payload in the first place, so it does not reach "
+"`results.json` either way."
+msgstr ""
+"**检查点**（`checkpoint_b64` 会同时从 `run.json` 中的图快照（`RUN_RESULT_DATA_KEYS`）和 "
+"`results.json` 中的终止负载（`_RESULT_STRIP_KEYS`）中剥离；它永远不会出现在 `metrics.ndjson` "
+"中，因为该文件只接收逐步指标行，不接收检查点数据）。`memoryCheckpoint_b64`，即 `model_checkpoint` "
+"节点在本地和远程运行中都会用到的独立内存检查点字段，是另一个键，只会从 `run.json` 图快照中剥离（同样通过 "
+"`RUN_RESULT_DATA_KEYS`）；它不属于 `_RESULT_STRIP_KEYS`，但它本来就从不出现在 trainer "
+"的终止事件负载中，因此无论如何都不会到达 `results.json`。"
+
+#: ../../en/reference/data-contracts.md:145
+msgid ""
+"**Rendered images**: `plot_png_base64` and related preview/plot PNG "
+"payloads."
+msgstr "**渲染图像**：`plot_png_base64` 及相关的预览/绘图 PNG 负载。"
+
+#: ../../en/reference/data-contracts.md:147
+msgid ""
+"**Embedding and attention histories**: `observable_embedding_histories`, "
+"`observable_attention_slice_histories`, and per-node "
+"`embeddingHistory`/`attentionMapFrames` UI blobs."
+msgstr ""
+"**嵌入与注意力历史**：`observable_embedding_histories`、`observable_attention_slice_histories`，以及每个节点的"
+" `embeddingHistory`/`attentionMapFrames` UI 数据块。"
+
+#: ../../en/reference/data-contracts.md:150
+msgid ""
+"Other UI-only result fields the frontend stashes on node `data` "
+"(loss/test histories, tick arrays, run summaries, last-error text; the "
+"full list is `RUN_RESULT_DATA_KEYS` in "
+"`comfy_research/schemas/run_record.py`) are stripped from the graph "
+"snapshot stored in `run.json` (`strip_result_data`) and from "
+"`results.json` (`_RESULT_STRIP_KEYS` in "
+"`comfy_research/engine/runs/run_store.py`)."
+msgstr ""
+"前端暂存在节点 `data` 上的其他仅供 UI 使用的结果字段（损失/测试历史、tick 数组、运行摘要、末次错误文本；完整列表见 "
+"`comfy_research/schemas/run_record.py` 中的 `RUN_RESULT_DATA_KEYS`）会从存储在 "
+"`run.json` 中的图快照中剥离（`strip_result_data`），也会从 `results.json` "
+"中剥离（`comfy_research/engine/runs/run_store.py` 中的 `_RESULT_STRIP_KEYS`）。"
+
+#: ../../en/reference/data-contracts.md:157
+msgid ""
+"`run.json` stores a config-only graph snapshot: node `data` with these "
+"result/UI keys removed, so the run's inputs are reproducible without "
+"carrying the run's outputs back into the graph document."
+msgstr ""
+"`run.json` 存储的是仅含配置的图快照：节点 `data` 中已移除这些结果/UI "
+"键，因此运行的输入可复现，而不会把运行的输出带回图文档中。"
+
+#: ../../en/reference/data-contracts.md:161
+msgid "`paused` is terminal in the run store"
+msgstr "`paused` 在运行存储中是终止状态"
+
+#: ../../en/reference/data-contracts.md:163
+msgid ""
+"`paused` is one of the run store's terminal statuses (`TERMINAL_STATUSES`"
+" includes it alongside `completed`, `failed`, `aborted`, and `crashed`): "
+"a paused run will not accept further metric events and is eligible for "
+"deletion like any other finished run. Resuming a paused run does not "
+"reopen it: the client submits a **new** run whose `TrainRequest.resume` "
+"carries the checkpoint state from the `paused` event, and whose "
+"`run_parent_id` is set to the paused run's `run_id`. The new run's "
+"`RunRecord.parent_id` records that link, so a resume chain can be traced "
+"back through `parent_id` without the store ever mutating a terminal run "
+"in place."
+msgstr ""
+"`paused` 是运行存储的终止状态之一（`TERMINAL_STATUSES` 将它与 "
+"`completed`、`failed`、`aborted` 和 `crashed` "
+"并列）：已暂停的运行不再接受后续指标事件，并且和其他已完成运行一样可以删除。恢复一个已暂停的运行并不会重新打开它：客户端会提交一个**新**运行，其"
+" `TrainRequest.resume` 携带来自 `paused` 事件的检查点状态，其 `run_parent_id` 设为被暂停运行的 "
+"`run_id`。新运行的 `RunRecord.parent_id` 记录这一链接，因此恢复链可以通过 `parent_id` "
+"追溯，而运行存储从不在原地修改一个终止运行。"
+
+#: ../../en/reference/data-contracts.md:173
+msgid ""
+"Source: `comfy_research/engine/runs/run_store.py`, "
+"`comfy_research/engine/runs/run_index.py`, "
+"`comfy_research/schemas/run_record.py`. Route contracts: [Runs API](runs-"
+"api.md)."
+msgstr ""
+"来源：`comfy_research/engine/runs/run_store.py`、`comfy_research/engine/runs/run_index.py`、`comfy_research/schemas/run_record.py`。路由契约：[运行"
+" API](runs-api.md)。"
+
+#: ../../en/reference/data-contracts.md:178
 msgid "Export tiers"
 msgstr "导出层级"
 
@@ -229,8 +427,9 @@ msgstr "大"
 msgid "Return the full graph document unchanged"
 msgstr "原样返回完整图文档"
 
-#: ../../en/reference/data-contracts.md:77
+#: ../../en/reference/data-contracts.md:186
 msgid ""
 "The tier describes filtering, not confidentiality. Inspect all documents "
 "before publishing them."
 msgstr "层级描述的是过滤，而非保密性。发布前请检查所有文档。"
+

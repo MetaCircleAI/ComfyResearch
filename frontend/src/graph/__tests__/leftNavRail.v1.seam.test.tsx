@@ -52,7 +52,7 @@ beforeEach(() => {
   delete document.documentElement.dataset.crTheme;
 });
 
-const V1_RAIL_LABELS = ["Nodes", "Observables", "Templates"];
+const V1_RAIL_LABELS = ["Nodes", "Observables", "Templates", "Runs"];
 
 function renderRail(host: HTMLElement) {
   const root = createRoot(host);

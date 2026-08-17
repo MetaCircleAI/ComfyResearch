@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from comfy_research.api import (
     parametric_path_sampler,
     pca,
     predict,
+    runs,
     svd,
     train,
     user_linear_datasets,
@@ -84,6 +86,24 @@ async def _lifespan(_: FastAPI):
         "After editing frontend/src/, run: cd frontend && npm run build — then reload the tab (Cmd+Shift+R). "
         "For live dev, run COMFYRESEARCH_PORT=<this port> npm run dev in frontend/ and open http://127.0.0.1:5173.",
     )
+    try:
+        from comfy_research.engine.runs.run_index import (
+            reconcile_all_active_on_startup,
+            repair_index_if_needed,
+        )
+        # Repair the index before reconciling: reconciliation reads rows from it, so a
+        # missing/corrupt/undercounted index.db must be rebuilt from data/runs/*/run.json
+        # first, or a fresh process would see (and reconcile) nothing.
+        repair_index_if_needed()
+        # Nothing can legitimately still be running in a fresh process: any row still
+        # `running`/`queued` here belongs to a run whose process died. Unlike the
+        # heartbeat-timeout check used elsewhere, this must not skip rows whose
+        # heartbeat happened to be fresh right before the crash.
+        reconcile_all_active_on_startup()
+        from comfy_research.engine.runs.run_gc import run_gc_once
+        run_gc_once()
+    except Exception:  # never block startup on store recovery
+        logging.getLogger(__name__).warning("run store reconciliation failed", exc_info=True)
     yield
 
 
@@ -112,6 +132,7 @@ def create_app() -> FastAPI:
     app.include_router(user_linear_datasets.router)
     app.include_router(user_symbolic_func_datasets.router)
     app.include_router(train.router)
+    app.include_router(runs.router)
     app.include_router(collect.router)
     app.include_router(parametric_path_sampler.router)
     app.include_router(activation_tensor.router)

@@ -44,6 +44,13 @@ Stable workflow routes and newline-delimited training event contracts.
 Graph, workspace, and saved-library document shapes and versions.
 :::
 
+:::{grid-item-card} Runs API
+:link: runs-api
+:link-type: doc
+:class-card: cr-link-card
+Async run submission, lifecycle, metrics, and retention.
+:::
+
 :::{grid-item-card} Node contracts
 :link: node-contracts
 :link-type: doc
@@ -66,6 +73,7 @@ Stable documentation scope, experimental areas, and development-version policy.
 Application <application>
 Training API <training-api>
 Data contracts <data-contracts>
+Runs API <runs-api>
 Node contracts <node-contracts>
 Support status <support-status>
 ```

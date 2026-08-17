@@ -262,6 +262,8 @@ import {
 import { ObservablePanel } from "../observables/ObservablePanel";
 import { isObservableModelNodeType } from "../observables/modelNodeTypes";
 import { researchNodeTypes } from "./nodeTypes";
+import { RunsPanel } from "./RunsPanel";
+import { fetchRunRecord } from "../graph/runsApi";
 import { migrateObservableVizNodeTypes } from "../graph/observableVizVariant";
 import {
   beginLibraryNodeDrag,
@@ -5799,6 +5801,34 @@ export function ResearchCanvas() {
     [],
   );
 
+  const openRunGraphInNewProject = useCallback((runId: string) => {
+    void fetchRunRecord(runId).then((record) => {
+      const { nodes, edges } = sanitizeLoadedGraph(record.graph);
+      const id = newProjectId();
+      const canvasId = newProjectId();
+      setProjects((list) => [
+        ...list,
+        {
+          id,
+          title: `Run ${runId}`,
+          canvas: {
+            id: canvasId,
+            title: `Run ${runId}`,
+            nodes,
+            edges,
+            savedViewport: record.graph.viewport ?? null,
+            viewportApplyNonce: 1,
+            dirty: false,
+          },
+        },
+      ]);
+      setActiveProjectId(id);
+      setNotice(null);
+    }).catch((e: unknown) => {
+      setNotice(e instanceof Error ? e.message : "Could not open run graph.");
+    });
+  }, []);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
@@ -6039,6 +6069,11 @@ export function ResearchCanvas() {
                         edges={activeCanvas.edges}
                         selectedNodeId={canvasSelectedNodeId}
                       />
+                    </div>
+                  ) : null}
+                  {railSection === "runs" ? (
+                    <div className="cr-workbench-rail-panel__slot">
+                      <RunsPanel onOpenRunGraph={openRunGraphInNewProject} />
                     </div>
                   ) : null}
                 </div>

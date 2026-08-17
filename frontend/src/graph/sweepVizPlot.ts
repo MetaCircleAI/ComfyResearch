@@ -106,7 +106,7 @@ export function dualAxisWarranted(series: PlotSeries[]): boolean {
 /* Theme-aware: resolved per active theme by tokens.css (classic values are
  * the exact legacy hex palette). Consumed as SVG inline styles, which
  * resolve var() at render time. */
-const SERIES_COLORS = [
+export const SERIES_COLORS = [
   "var(--cr-chart-1)",
   "var(--cr-chart-2)",
   "var(--cr-chart-3)",

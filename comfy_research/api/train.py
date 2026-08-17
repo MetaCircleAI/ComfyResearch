@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import asdict
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+
+logger = logging.getLogger(__name__)
 
 from comfy_research.engine.runs.sweep_control import request_sweep_abort
 from comfy_research.engine.runs.train_coordinate_descent import (
@@ -19,6 +22,7 @@ from comfy_research.engine.runs.ai4science_alias import remap_ai4science_node_ty
 from comfy_research.engine.crl.crl_run import iter_crl_events_from_context, prepare_crl_run
 from comfy_research.engine.runs.cuda_devices import list_local_cuda_devices
 from comfy_research.engine.runs.trainer_run import iter_trainer_events_from_context, prepare_trainer_run
+from comfy_research.engine.runs.run_writer import RunWriter, build_run_record, capture_events
 from comfy_research.schemas.graph import NodeKind
 from comfy_research.config.remote_train_config import (
     RemoteTrainConfig,
@@ -412,7 +416,28 @@ def post_train(body: TrainRequest) -> StreamingResponse:
                 set_last_validation_result(False, str(exc))
                 yield _ndjson_encode({"type": "error", "detail": str(exc)})
                 return
-            yield from iter_remote_train_stdout_lines(body, config=cfg_holder["cfg"])
+            writer = RunWriter(build_run_record(body))
+            yield _ndjson_encode({"type": "run_registered", "run_id": writer.record.run_id})
+            writer.mark_running()
+            logged_capture_error = False
+            try:
+                for raw in iter_remote_train_stdout_lines(body, config=cfg_holder["cfg"]):
+                    try:
+                        writer.on_event(json.loads(raw.decode("utf-8")))
+                    except Exception:
+                        # Unparseable remote line: forward it to the client but don't
+                        # capture it into the run store. Log once per stream (not per
+                        # line) so a chatty remote process can't spam the log.
+                        if not logged_capture_error:
+                            logger.warning(
+                                "run %s: dropping unparseable remote NDJSON line(s) "
+                                "from capture (forwarding to client unchanged)",
+                                writer.record.run_id, exc_info=True,
+                            )
+                            logged_capture_error = True
+                    yield raw
+            finally:
+                writer.finalize_disconnect()
 
         return StreamingResponse(
             generate_remote(),
@@ -452,8 +477,11 @@ def post_train(body: TrainRequest) -> StreamingResponse:
         hessian_oversized_policy=body.hessian_oversized_policy,
     )
 
+    writer = RunWriter(build_run_record(body))
+
     def generate():
-        for event in iter_trainer_events_from_context(ctx):
+        yield _ndjson_encode({"type": "run_registered", "run_id": writer.record.run_id})
+        for event in capture_events(iter_trainer_events_from_context(ctx), writer):
             yield _ndjson_encode(event)
 
     return StreamingResponse(

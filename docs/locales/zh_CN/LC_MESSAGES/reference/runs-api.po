@@ -1,0 +1,723 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C)
+# This file is distributed under the same license as the Comfy Research
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Comfy Research \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-15 20:07+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../en/reference/runs-api.md:7
+msgid "Reference"
+msgstr "参考"
+
+#: ../../en/reference/runs-api.md:10
+msgid "Runs API"
+msgstr "运行 API"
+
+#: ../../en/reference/runs-api.md:12
+#, python-brace-format
+msgid ""
+"The run store persists every training run started through `POST "
+"/api/train` or `POST /api/runs` under `data/runs/{run_id}/`. The routes "
+"below query and manage that store. Files on disk are the source of truth;"
+" `data/runs/index.db` is a rebuildable read index (see [Data contracts"
+"](data-contracts.md) for the on-disk layout)."
+msgstr ""
+"运行存储会将每个通过 `POST /api/train` 或 `POST /api/runs` 启动的训练运行持久化到 "
+"`data/runs/{run_id}/` 下。以下路由用于查询和管理该存储。磁盘上的文件是唯一真相来源；`data/runs/index.db`"
+" 是一个可重建的只读索引（磁盘布局参见[数据契约](data-contracts.md)）。"
+
+#: ../../en/reference/runs-api.md:19
+#, python-brace-format
+msgid ""
+"CRL (curriculum-reinforcement) trainer runs, submitted through streaming "
+"`POST /api/train` for a `crl_trainer` node, are not captured by the run "
+"store at all: no `run.json` is written and no run ID is returned, so "
+"these runs never appear in `GET /api/runs`, `GET /api/runs/{run_id}`, or "
+"the index."
+msgstr ""
+"通过流式 `POST /api/train` 为 `crl_trainer`（课程强化）节点提交的运行，完全不会被运行存储捕获：不会写入 "
+"`run.json`，也不会返回运行 ID，因此这些运行永远不会出现在 `GET /api/runs`、`GET "
+"/api/runs/{run_id}` 或索引中。"
+
+#: ../../en/reference/runs-api.md:24
+msgid "Async submit contract"
+msgstr "异步提交契约"
+
+#: ../../en/reference/runs-api.md:26
+msgid ""
+"`POST /api/runs` accepts the same `TrainRequest` body as `POST "
+"/api/train` but does not stream. It returns immediately with `202 "
+"Accepted` and the run executes detached from the HTTP request:"
+msgstr ""
+"`POST /api/runs` 接受与 `POST /api/train` 相同的 `TrainRequest` "
+"请求体，但不进行流式传输。它会立即返回 `202 Accepted`，运行与该 HTTP 请求分离执行："
+
+#: ../../en/reference/runs-api.md:6
+msgid "Behavior"
+msgstr "行为"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Contract"
+msgstr "契约"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Response"
+msgstr "响应"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid "`202` with `{\"run_id\", \"status\"}` (`status` is `\"queued\"`)"
+msgstr "`202`，携带 `{\"run_id\", \"status\"}`（`status` 为 `\"queued\"`）"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`Idempotency-Key` header"
+msgstr "`Idempotency-Key` 请求头"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Optional. Repeating the same key while the first submission is in flight "
+"(or after it has been recorded) returns the same run instead of starting "
+"a second one."
+msgstr "可选。在第一次提交仍在进行中（或已被记录之后）重复使用同一个键，会返回同一个运行，而不会启动第二个。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Remote GPU trainer"
+msgstr "远程 GPU trainer"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid ""
+"`400` with `{\"detail\": {\"code\": \"remote_not_supported\", \"detail\":"
+" \"...\"}}` (see the error envelope section below). Async submit only "
+"runs locally; use the streaming `POST /api/train` for a trainer node "
+"configured with `computeDevice: \"cuda\"` and `remoteGpu: true`."
+msgstr ""
+"`400`，携带 `{\"detail\": {\"code\": \"remote_not_supported\", \"detail\": "
+"\"...\"}}`（见下方错误信封小节）。异步提交只能在本地运行；对于配置了 `computeDevice: \"cuda\"` 和 "
+"`remoteGpu: true` 的 trainer 节点，请使用流式 `POST /api/train`。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Serialization"
+msgstr "串行化"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Runs submitted for the same `trainer_node_id` execute one at a time, "
+"FIFO, because the underlying trainer control registry holds one slot per "
+"trainer ID. Runs for different trainer IDs execute concurrently up to "
+"`worker_slots`."
+msgstr ""
+"为同一个 `trainer_node_id` 提交的运行会按 FIFO 顺序逐一执行，因为底层的 trainer 控制注册表为每个 trainer"
+" ID 只保留一个槽位。不同 trainer ID 的运行可以并发执行，最多到 `worker_slots` 个。"
+
+#: ../../en/reference/runs-api.md:37
+msgid "Routes"
+msgstr "路由"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Method and path"
+msgstr "方法和路径"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`POST /api/runs`"
+msgstr "`POST /api/runs`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Submit a run for async execution. See above."
+msgstr "提交一个运行以异步执行。见上文。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`GET /api/runs`"
+msgstr "`GET /api/runs`"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid ""
+"List runs. Query params below. Returns `{\"runs\": [...], "
+"\"next_cursor\"}`."
+msgstr "列出运行。查询参数见下文。返回 `{\"runs\": [...], \"next_cursor\"}`。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`GET /api/runs/groups`"
+msgstr "`GET /api/runs/groups`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Summarize runs by `group_id`: per-group status counts, best test loss, "
+"best final loss."
+msgstr "按 `group_id` 汇总运行：每组的状态计数、最佳测试损失、最佳最终损失。"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid "`GET /api/runs/{run_id}`"
+msgstr "`GET /api/runs/{run_id}`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Full run record plus a `summary` (`final_loss`, `final_test_loss`, "
+"`best_test_loss`, `steps_completed`) computed from the metrics authority."
+" `404 run_not_found` if the run does not exist."
+msgstr ""
+"完整运行记录，外加一个从指标权威来源计算出的 "
+"`summary`（`final_loss`、`final_test_loss`、`best_test_loss`、`steps_completed`）。若运行不存在则返回"
+" `404 run_not_found`。"
+
+#: ../../en/reference/runs-api.md:6 ../../en/reference/runs-api.md:67
+#, python-brace-format
+msgid "`GET /api/runs/{run_id}/metrics`"
+msgstr "`GET /api/runs/{run_id}/metrics`"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid ""
+"The metrics series for one run. See below. `404 run_not_found` if the run"
+" does not exist, and also if it is `unreadable` (unlike `GET "
+"/api/runs/{run_id}`, this route does not special-case unreadable runs)."
+msgstr ""
+"一个运行的指标序列。见下文。若运行不存在，或运行为 `unreadable`，都会返回 `404 run_not_found`（与 `GET "
+"/api/runs/{run_id}` 不同，本路由不对 unreadable 运行做特殊处理）。"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid "`POST /api/runs/{run_id}/abort`"
+msgstr "`POST /api/runs/{run_id}/abort`"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid ""
+"Cooperatively abort a run that was submitted through `POST /api/runs` "
+"(the async worker pool). Returns `{\"ok\": true}` if a cancellation was "
+"issued, `{\"ok\": false}` if the worker pool has no active or queued "
+"entry for this ID (either because the run is already terminal, or because"
+" it was never submitted through `POST /api/runs` in the first place, e.g."
+" it is a streaming `POST /api/train` run; the worker pool doesn't track "
+"those). `404 run_not_found` if the run does not exist at all, and also if"
+" it is `unreadable`. To abort a run started through streaming `POST "
+"/api/train`, use `POST /api/train/control` with its `trainer_node_id` "
+"instead."
+msgstr ""
+"协作式地中止一个通过 `POST /api/runs`（异步 worker 池）提交的运行。若已发出取消指令则返回 `{\"ok\": "
+"true}`；若 worker 池中没有该 ID 对应的活跃或排队条目，则返回 `{\"ok\": "
+"false}`（原因可能是该运行已经处于终止状态，也可能是它一开始就不是通过 `POST /api/runs` 提交的，例如它是一个流式 "
+"`POST /api/train` 运行，worker 池不会追踪这类运行）。若运行完全不存在，或运行为 `unreadable`，都会返回 "
+"`404 run_not_found`。要中止通过流式 `POST /api/train` 启动的运行，请改用 `POST "
+"/api/train/control`，并携带其 `trainer_node_id`。"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid "`DELETE /api/runs/{run_id}`"
+msgstr "`DELETE /api/runs/{run_id}`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Delete one run's directory and index row. `409 run_active` if the run is "
+"not in a terminal or `unreadable` state (abort it first). `404 "
+"run_not_found` if the run does not exist."
+msgstr ""
+"删除一个运行的目录和索引行。若运行不处于终止状态或 `unreadable` 状态，则返回 `409 "
+"run_active`（请先中止它）。若运行不存在则返回 `404 run_not_found`。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`DELETE /api/runs`"
+msgstr "`DELETE /api/runs`"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid ""
+"Bulk delete. Requires at least one filter; see below. Returns "
+"`{\"deleted\": <count>}`."
+msgstr "批量删除。至少需要一个过滤器；见下文。返回 `{\"deleted\": <count>}`。"
+
+#: ../../en/reference/runs-api.md:50
+msgid "List query params (`GET /api/runs`, and filters for `DELETE /api/runs`)"
+msgstr "列表查询参数（`GET /api/runs`，以及 `DELETE /api/runs` 的过滤器）"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Param"
+msgstr "参数"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Meaning"
+msgstr "含义"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`status`"
+msgstr "`status`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Exact match on run status."
+msgstr "精确匹配运行状态。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`origin`"
+msgstr "`origin`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Exact match on `human`, `agent`, or `sweep`."
+msgstr "精确匹配 `human`、`agent` 或 `sweep`。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`group_id`"
+msgstr "`group_id`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Exact match on group ID."
+msgstr "精确匹配组 ID。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`since`"
+msgstr "`since`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Unix time in milliseconds; only runs created at or after this time."
+msgstr "以毫秒为单位的 Unix 时间；只返回在此时间及之后创建的运行。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`ids`"
+msgstr "`ids`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Comma-separated list of run IDs."
+msgstr "以逗号分隔的运行 ID 列表。"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid "`hyperparam.{node_id}.{field}`"
+msgstr "`hyperparam.{node_id}.{field}`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Filter on a flattened hyperparameter value, e.g. "
+"`hyperparam.optimizer.learningRate=0.01`. Compared as text."
+msgstr "按展平后的超参数值过滤，例如 `hyperparam.optimizer.learningRate=0.01`。按文本比较。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`order_by`"
+msgstr "`order_by`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"One of `created_at`, `finished_at`, `final_loss`, `final_test_loss`, "
+"`best_test_loss`, `steps_completed`, `duration_seconds`. Prefix with `-` "
+"for descending (default: `-created_at`). An unrecognized column falls "
+"back to `-created_at`."
+msgstr ""
+"取值为 "
+"`created_at`、`finished_at`、`final_loss`、`final_test_loss`、`best_test_loss`、`steps_completed`、`duration_seconds`"
+" 之一。前缀 `-` 表示降序（默认：`-created_at`）。无法识别的列会回退到 `-created_at`。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`limit`"
+msgstr "`limit`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Page size, default `100`, clamped to `1..500`."
+msgstr "分页大小，默认 `100`，限制在 `1..500` 之间。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`cursor`"
+msgstr "`cursor`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Opaque cursor from a previous page's `next_cursor`."
+msgstr "来自上一页 `next_cursor` 的不透明游标。"
+
+#: ../../en/reference/runs-api.md:64
+msgid ""
+"Cursor pagination is keyset-based (not offset), so it stays correct while"
+" new runs are inserted. `next_cursor` is `null` on the last page."
+msgstr "游标分页基于 keyset（而非偏移量），因此在插入新运行期间仍能保持正确。最后一页的 `next_cursor` 为 `null`。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`downsample`"
+msgstr "`downsample`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"If set and a series is longer than this value, stride-sample it down to "
+"roughly this many points. Response includes `\"downsampled\": true` when "
+"any series was reduced."
+msgstr ""
+"若设置该参数，且某个序列长度超过此值，则按步幅采样，降到大致这么多个点。若有任何序列被缩减，响应会包含 `\"downsampled\": "
+"true`。"
+
+#: ../../en/reference/runs-api.md:73
+#, python-brace-format
+msgid ""
+"Response shape: `{\"source\": \"results\" | \"ndjson\", \"data\": {...}, "
+"\"downsampled\": bool}`. `source` reports which store backed the "
+"response; see the authority rule in [Data contracts](data-contracts.md)."
+msgstr ""
+"响应结构：`{\"source\": \"results\" | \"ndjson\", \"data\": {...}, "
+"\"downsampled\": bool}`。`source` 报告响应由哪个存储支撑；权威规则参见[数据契约](data-"
+"contracts.md)。"
+
+#: ../../en/reference/runs-api.md:77
+msgid "Status lifecycle"
+msgstr "状态生命周期"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Status"
+msgstr "状态"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`queued`"
+msgstr "`queued`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Submitted, not yet started (worker pool is busy with another run on the "
+"same trainer, or the run has not been dispatched yet)."
+msgstr "已提交，尚未开始（worker 池正忙于同一个 trainer 上的另一个运行，或该运行尚未被派发）。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`running`"
+msgstr "`running`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Executing."
+msgstr "执行中。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`completed`"
+msgstr "`completed`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Finished normally (`complete` NDJSON event)."
+msgstr "正常结束（`complete` NDJSON 事件）。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`failed`"
+msgstr "`failed`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Errored (`error` NDJSON event, an unhandled exception during execution, "
+"or a validation failure at submit time)."
+msgstr "出错（`error` NDJSON 事件、执行期间未处理的异常，或提交时的校验失败）。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`aborted`"
+msgstr "`aborted`"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid ""
+"Stopped cooperatively (`POST /api/runs/{run_id}/abort`, `POST "
+"/api/train/control`, or the client disconnecting mid-stream)."
+msgstr ""
+"被协作式停止（`POST /api/runs/{run_id}/abort`、`POST "
+"/api/train/control`，或客户端在流式传输过程中断开连接）。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`paused`"
+msgstr "`paused`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Stopped with resumable state. Terminal in the run store: resuming starts "
+"a **new** run whose `TrainRequest.resume` carries the checkpoint and "
+"whose `run_parent_id` points back at this run. See [Data contracts](data-"
+"contracts.md)."
+msgstr ""
+"以可恢复状态停止。在运行存储中是终止状态：恢复会启动一个**新**运行，其 `TrainRequest.resume` 携带检查点，其 "
+"`run_parent_id` 指回这个运行。参见[数据契约](data-contracts.md)。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`crashed`"
+msgstr "`crashed`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Reconciliation status. Any run still `running` or `queued` at server "
+"startup is marked `crashed` with `finished_at` set (nothing can "
+"legitimately still be executing in a fresh process). During normal "
+"operation, a run that stays `running` or `queued` past a heartbeat "
+"timeout (no progress event for 60 seconds) with no terminal event ever "
+"recorded, e.g. the server process died mid-run, is also marked `crashed`."
+" Both cases run through `reconcile_stale_running()`; it is not periodic "
+"and it is not the same operation as rebuilding `index.db`."
+msgstr ""
+"调解状态。服务器启动时仍处于 `running` 或 `queued` 的任何运行都会被标记为 `crashed` 并设置 "
+"`finished_at`（一个全新进程中不可能真的还有运行在执行）。在正常运行期间，若一个运行在心跳超时（60 秒内没有 progress "
+"事件）之后仍停留在 `running` 或 `queued`，且从未记录过终止事件，例如服务器进程在运行中途崩溃，同样会被标记为 "
+"`crashed`。这两种情况都通过 `reconcile_stale_running()` 处理；它不是周期性运行的，也不同于重建 "
+"`index.db` 的操作。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`unreadable`"
+msgstr "`unreadable`"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid ""
+"Not a stored status value; a synthetic state returned by the API/index "
+"when `run.json` exists on disk but fails to parse. Unreadable runs are "
+"deletable (`DELETE /api/runs/{run_id}` and bulk delete both treat "
+"`unreadable` as eligible) so they can be cleared without hand-editing the"
+" store."
+msgstr ""
+"不是一个存储的状态值；当磁盘上存在 `run.json` 但解析失败时，由 API/索引返回的合成状态。unreadable "
+"运行可以删除（`DELETE /api/runs/{run_id}` 和批量删除都将 `unreadable` "
+"视为符合条件），因此可以在不手工编辑存储的情况下清除它们。"
+
+#: ../../en/reference/runs-api.md:94
+msgid ""
+"`completed`, `failed`, `aborted`, `paused`, and `crashed` are terminal: "
+"the run store will not accept further metric events for them."
+msgstr ""
+"`completed`、`failed`、`aborted`、`paused` 和 `crashed` "
+"都是终止状态：运行存储不会再为它们接受后续指标事件。"
+
+#: ../../en/reference/runs-api.md:97
+msgid "Error envelope"
+msgstr "错误信封"
+
+#: ../../en/reference/runs-api.md:99
+#, python-brace-format
+msgid ""
+"Every error response from `/api/runs*` is a FastAPI `HTTPException`, so "
+"the JSON response body nests the structured error under the top-level "
+"`detail` key that FastAPI always wraps `HTTPException.detail` in: the "
+"response is `{\"detail\": {\"code\": ..., \"detail\": ...}}`, not a flat "
+"object:"
+msgstr ""
+"`/api/runs*` 的每个错误响应都是一个 FastAPI `HTTPException`，因此 JSON 响应体会将结构化错误嵌套在 "
+"FastAPI 始终用来包裹 `HTTPException.detail` 的顶层 `detail` 键下：响应是 `{\"detail\": "
+"{\"code\": ..., \"detail\": ...}}`，而不是一个扁平对象："
+
+#: ../../en/reference/runs-api.md:6
+msgid "`code`"
+msgstr "`code`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "When"
+msgstr "何时"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`run_not_found`"
+msgstr "`run_not_found`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "404"
+msgstr "404"
+
+#: ../../en/reference/runs-api.md:6
+msgid "The run ID does not exist."
+msgstr "该运行 ID 不存在。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`invalid_run_id`"
+msgstr "`invalid_run_id`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "400"
+msgstr "400"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"The `run_id` path parameter is not a well-formed run ID (e.g. it contains"
+" a path separator)."
+msgstr "`run_id` 路径参数不是格式良好的运行 ID（例如它包含路径分隔符）。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`invalid_cursor`"
+msgstr "`invalid_cursor`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "The `cursor` query parameter on `GET /api/runs` could not be parsed."
+msgstr "`GET /api/runs` 上的 `cursor` 查询参数无法解析。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`invalid_query_param`"
+msgstr "`invalid_query_param`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`since` is not a valid number, or `limit` is not a valid integer."
+msgstr "`since` 不是一个有效数字，或 `limit` 不是一个有效整数。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`remote_not_supported`"
+msgstr "`remote_not_supported`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`POST /api/runs` was called for a trainer node configured for remote GPU."
+msgstr "`POST /api/runs` 被用于一个配置了远程 GPU 的 trainer 节点。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`run_active`"
+msgstr "`run_active`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "409"
+msgstr "409"
+
+#: ../../en/reference/runs-api.md:6
+#, python-brace-format
+msgid ""
+"`DELETE /api/runs/{run_id}` was called on a run that is not terminal or "
+"`unreadable`."
+msgstr "`DELETE /api/runs/{run_id}` 被用于一个既非终止状态也非 `unreadable` 的运行。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`filter_required`"
+msgstr "`filter_required`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`DELETE /api/runs` was called with no filter at all."
+msgstr "`DELETE /api/runs` 被调用时完全没有携带过滤器。"
+
+#: ../../en/reference/runs-api.md:118
+msgid "Bulk delete filter requirement"
+msgstr "批量删除过滤器要求"
+
+#: ../../en/reference/runs-api.md:120
+msgid ""
+"`DELETE /api/runs` refuses to run with zero filters: it always requires "
+"at least one of `status`, `origin`, `group_id`, `since`, `ids`, or a "
+"`hyperparam.*` filter, so an empty query can never wipe the entire store."
+" Given filters, it paginates through every matching row, deletes those "
+"whose status is terminal or `unreadable`, and skips any active runs the "
+"filter also matched (it does not abort them)."
+msgstr ""
+"`DELETE /api/runs` 拒绝在零过滤器的情况下运行：它总是要求至少携带 "
+"`status`、`origin`、`group_id`、`since`、`ids` 或一个 `hyperparam.*` "
+"过滤器之一，因此一个空查询永远无法清空整个存储。给定过滤器后，它会分页遍历每一行匹配结果，删除状态为终止或 `unreadable` "
+"的行，并跳过过滤器同时匹配到的任何活跃运行（不会中止它们）。"
+
+#: ../../en/reference/runs-api.md:127
+msgid "Garbage collection"
+msgstr "垃圾回收"
+
+#: ../../en/reference/runs-api.md:129
+msgid ""
+"A retention sweep for `origin=agent` and `origin=sweep` runs at server "
+"startup and again after every async-submitted run finishes execution. "
+"Configuration is read from `data/runs/config.json`; any keys not present "
+"fall back to defaults:"
+msgstr ""
+"针对 `origin=agent` 和 `origin=sweep` "
+"的保留清理会在服务器启动时运行一次，并在每个异步提交的运行结束执行后再次运行。配置从 `data/runs/config.json` "
+"读取；未出现的键会回退到默认值："
+
+#: ../../en/reference/runs-api.md:6
+msgid "Key"
+msgstr "键"
+
+#: ../../en/reference/runs-api.md:6
+msgid "Default"
+msgstr "默认值"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`max_runs_agent`"
+msgstr "`max_runs_agent`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`2000`"
+msgstr "`2000`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Keep at most this many `agent`-origin runs (newest first); older terminal"
+" runs past this cap are eligible for pruning."
+msgstr "最多保留这么多个 `agent` 来源的运行（最新优先）；超过此上限的较旧终止运行可被清理。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`max_age_days_agent`"
+msgstr "`max_age_days_agent`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`None` (disabled)"
+msgstr "`None`（禁用）"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"If set, also prune terminal `agent`-origin runs older than this many "
+"days, even within the cap."
+msgstr "若设置该值，还会清理超过这么多天的 `agent` 来源终止运行，即便未超出数量上限。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`max_runs_sweep`"
+msgstr "`max_runs_sweep`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Same cap and grace/terminal rules as `max_runs_agent`, applied to "
+"`sweep`-origin runs (the highest-volume producer, since each sweep or "
+"coordinate-descent session writes one run per evaluated point)."
+msgstr ""
+"与 `max_runs_agent` 相同的上限以及宽限期/终止状态规则，应用于 `sweep` 来源的运行（数量最大的产生者，因为每次 "
+"sweep 或坐标下降会话都会为每个评估点写入一个运行）。"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`worker_slots`"
+msgstr "`worker_slots`"
+
+#: ../../en/reference/runs-api.md:6
+msgid "`2`"
+msgstr "`2`"
+
+#: ../../en/reference/runs-api.md:6
+msgid ""
+"Number of runs the async worker pool can execute concurrently (across "
+"distinct `trainer_node_id`s). Read once at process start."
+msgstr "异步 worker 池可以并发执行的运行数量（跨不同的 `trainer_node_id`）。只在进程启动时读取一次。"
+
+#: ../../en/reference/runs-api.md:141
+msgid ""
+"Only runs that are terminal, have a recorded `finished_at`, and finished "
+"more than 10 minutes ago are eligible for pruning; this grace period "
+"keeps a just-finished run visible before GC can remove it. GC never "
+"touches `human` origin runs."
+msgstr ""
+"只有处于终止状态、记录了 `finished_at`，且结束超过 10 分钟的运行才符合清理条件；这个宽限期能让刚结束的运行在被 GC "
+"移除之前仍保持可见。GC 从不触碰 `human` 来源的运行。"
+
+#: ../../en/reference/runs-api.md:146
+msgid "Known limitations"
+msgstr "已知限制"
+
+#: ../../en/reference/runs-api.md:148
+msgid ""
+"The `train_control` registry that backs pause and abort signals holds one"
+" slot per `trainer_node_id`, not one per run. Avoid running the same "
+"graph concurrently through both `POST /api/runs` (the async worker pool) "
+"and a streaming `POST /api/train` request: if two runs share a "
+"`trainer_node_id` while both are active, a pause or abort signal is "
+"routed by trainer ID and can land on the wrong run."
+msgstr ""
+"支撑暂停和中止信号的 `train_control` 注册表为每个 `trainer_node_id` "
+"只保留一个槽位，而不是每个运行一个。请避免同时通过 `POST /api/runs`（异步 worker 池）和流式 `POST "
+"/api/train` 请求并发运行同一张图：如果两个运行共享同一个 `trainer_node_id` 且都处于活跃状态，暂停或中止信号会按 "
+"trainer ID 路由，可能会落到错误的运行上。"
+
+#: ../../en/reference/runs-api.md:155
+msgid "curl example"
+msgstr "curl 示例"
+
+#: ../../en/reference/runs-api.md:157
+msgid ""
+"Submit a minimal CPU run, poll it, then fetch its metrics. The body shape"
+" below is the same one used by `minimal_cpu_train_request` in the test "
+"suite (`comfy_research/tests/train_test_fixtures.py`): a two-layer MLP "
+"trained for three steps on a tiny synthetic linear dataset."
+msgstr ""
+"提交一个最小化的 CPU "
+"运行，轮询它，然后获取它的指标。下方的请求体结构与测试套件（`comfy_research/tests/train_test_fixtures.py`）中"
+" `minimal_cpu_train_request` 所使用的相同：一个两层 MLP，在一个微型合成线性数据集上训练三步。"
+

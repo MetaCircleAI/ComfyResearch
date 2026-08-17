@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Comfy Research \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-24 14:05+0800\n"
+"POT-Creation-Date: 2026-08-15 20:07+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -29,8 +29,8 @@ msgstr "训练 API"
 
 #: ../../en/reference/training-api.md:12
 msgid ""
-"The FastAPI development schema is available at `/docs`. The routes below are the "
-"supported stable workflow surface documented here."
+"The FastAPI development schema is available at `/docs`. The routes below "
+"are the supported stable workflow surface documented here."
 msgstr "FastAPI 开发 schema 位于 `/docs`。以下路由是本文档说明的受支持稳定工作流接口。"
 
 #: ../../en/reference/training-api.md:15
@@ -50,7 +50,9 @@ msgid "`GET /api/health`"
 msgstr "`GET /api/health`"
 
 #: ../../en/reference/training-api.md:6
-msgid "Health, effective local or remote mode, remote source, and last validation state"
+msgid ""
+"Health, effective local or remote mode, remote source, and last "
+"validation state"
 msgstr "健康状态、实际本地或远程模式、远程来源和上次验证状态"
 
 #: ../../en/reference/training-api.md:6
@@ -186,25 +188,99 @@ msgstr "在训练请求之外同步并验证远程运行时"
 
 #: ../../en/reference/training-api.md:41
 msgid ""
-"`TrainRequest` contains `trainer_node_id`, `nodes`, `edges`, optional `resume` state,"
-" and optional `hessian_oversized_policy` (`skip` or `force`). Nodes and edges are "
-"validated using the graph schema before the run is prepared."
+"`TrainRequest` contains `trainer_node_id`, `nodes`, `edges`, optional "
+"`resume` state, and optional `hessian_oversized_policy` (`skip` or "
+"`force`). Nodes and edges are validated using the graph schema before the"
+" run is prepared."
 msgstr ""
 "`TrainRequest` 包含 `trainer_node_id`、`nodes`、`edges`、可选的 `resume` 状态和可选的 "
 "`hessian_oversized_policy`（`skip` 或 `force`）。准备运行前，节点和边会使用图 schema 验证。"
 
 #: ../../en/reference/training-api.md:45
+msgid ""
+"`TrainRequest` also carries the run store's provenance fields, all "
+"optional:"
+msgstr "`TrainRequest` 还携带运行存储的来源字段，均为可选："
+
+#: ../../en/reference/training-api.md:6
+msgid "Field"
+msgstr "字段"
+
+#: ../../en/reference/training-api.md:6
+msgid "Type"
+msgstr "类型"
+
+#: ../../en/reference/training-api.md:6
+msgid "Meaning"
+msgstr "含义"
+
+#: ../../en/reference/training-api.md:6
+msgid "`run_origin`"
+msgstr "`run_origin`"
+
+#: ../../en/reference/training-api.md:6
+msgid "`human`, `agent`, or `sweep`"
+msgstr "`human`、`agent` 或 `sweep`"
+
+#: ../../en/reference/training-api.md:6
+msgid ""
+"Default `human`. Determines which runs the agent-origin GC sweep and "
+"`origin` query filters see; see [Runs API](runs-api.md)."
+msgstr ""
+"默认 `human`。决定 agent 来源的 GC 清理和 `origin` 查询过滤器可见哪些运行；参见[运行 API](runs-"
+"api.md)。"
+
+#: ../../en/reference/training-api.md:6
+msgid "`run_group_id`"
+msgstr "`run_group_id`"
+
+#: ../../en/reference/training-api.md:6
+msgid "string or `null`"
+msgstr "字符串或 `null`"
+
+#: ../../en/reference/training-api.md:6
+msgid ""
+"Groups related runs (e.g. a sweep's inner runs) for `GET "
+"/api/runs/groups` and the `group_id` query filter."
+msgstr "为 `GET /api/runs/groups` 和 `group_id` 查询过滤器对相关运行分组（例如一次扫参的内部运行）。"
+
+#: ../../en/reference/training-api.md:6
+msgid "`run_parent_id`"
+msgstr "`run_parent_id`"
+
+#: ../../en/reference/training-api.md:6
+msgid ""
+"Set when this run resumes a `paused` run; becomes the new "
+"`RunRecord.parent_id`, linking a resume chain back to the run it resumed."
+" See [Data contracts](data-contracts.md)."
+msgstr ""
+"当此运行恢复某个 `paused` 运行时设置；成为新的 `RunRecord.parent_id`，将恢复链接回它所恢复的运行。参见[数据契约"
+"](data-contracts.md)。"
+
+#: ../../en/reference/training-api.md:53
+msgid ""
+"These fields are only meaningful when the run is captured into the run "
+"store: every `POST /api/train` request (local and remote) and every `POST"
+" /api/runs` submission builds a `RunRecord` from them, except a `POST "
+"/api/train` request for a `crl_trainer` node, which is never captured. "
+"See [Runs API](runs-api.md)."
+msgstr ""
+"这些字段仅在运行被捕获进运行存储时才有意义：每个 `POST /api/train` 请求（本地和远程）以及每个 `POST /api/runs`"
+" 提交都会由它们构建 `RunRecord`，但针对 `crl_trainer` 节点的 `POST /api/train` "
+"请求除外，它从不被捕获。参见[运行 API](runs-api.md)。"
+
+#: ../../en/reference/training-api.md:59
 msgid "NDJSON response"
 msgstr "NDJSON 响应"
 
-#: ../../en/reference/training-api.md:47
+#: ../../en/reference/training-api.md:61
 msgid ""
-"`POST /api/train` returns `application/x-ndjson`. Each line is a complete JSON "
-"object. Clients must process the stream incrementally and must not parse the response"
-" as one JSON document."
+"`POST /api/train` returns `application/x-ndjson`. Each line is a complete"
+" JSON object. Clients must process the stream incrementally and must not "
+"parse the response as one JSON document."
 msgstr ""
-"`POST /api/train` 返回 `application/x-ndjson`。每行都是一个完整 JSON 对象。客户端必须增量处理该流，不得将响应解析为一个 "
-"JSON 文档。"
+"`POST /api/train` 返回 `application/x-ndjson`。每行都是一个完整 JSON "
+"对象。客户端必须增量处理该流，不得将响应解析为一个 JSON 文档。"
 
 #: ../../en/reference/training-api.md:6
 msgid "Event type"
@@ -213,6 +289,23 @@ msgstr "事件类型"
 #: ../../en/reference/training-api.md:6
 msgid "Meaning and stable fields"
 msgstr "含义和稳定字段"
+
+#: ../../en/reference/training-api.md:6
+msgid "`run_registered`"
+msgstr "`run_registered`"
+
+#: ../../en/reference/training-api.md:6
+#, python-brace-format
+msgid ""
+"First event of the stream (local and remote), with `run_id`. The run has "
+"been persisted to the run store (`data/runs/{run_id}/`) and can be "
+"queried through the [Runs API](runs-api.md) while streaming continues. "
+"Not emitted for CRL trainer runs, which are not captured into the run "
+"store."
+msgstr ""
+"流的第一个事件（本地和远程均适用），携带 "
+"`run_id`。该运行已持久化到运行存储（`data/runs/{run_id}/`），在流式传输继续期间可通过[运行 API](runs-"
+"api.md)查询。CRL trainer 运行不会发出该事件，因为它们不会被捕获进运行存储。"
 
 #: ../../en/reference/training-api.md:6
 msgid "`progress`"
@@ -236,8 +329,8 @@ msgstr "`complete`"
 
 #: ../../en/reference/training-api.md:6
 msgid ""
-"Terminal success with checkpoint, loss histories, ticks, visualization targets, and "
-"Observable updates"
+"Terminal success with checkpoint, loss histories, ticks, visualization "
+"targets, and Observable updates"
 msgstr "终止成功，包含检查点、损失历史、ticks、可视化目标和 Observable 更新"
 
 #: ../../en/reference/training-api.md:6
@@ -246,8 +339,8 @@ msgstr "`paused`"
 
 #: ../../en/reference/training-api.md:6
 msgid ""
-"Terminal pause for this stream with `next_step` plus resumable checkpoint and "
-"histories"
+"Terminal pause for this stream with `next_step` plus resumable checkpoint"
+" and histories"
 msgstr "此流终止暂停，包含 `next_step` 以及可恢复的检查点和历史"
 
 #: ../../en/reference/training-api.md:6
@@ -266,23 +359,26 @@ msgstr "`error`"
 msgid "Terminal remote-stream error with `detail`"
 msgstr "包含 `detail` 的终止远程流错误"
 
-#: ../../en/reference/training-api.md:60
+#: ../../en/reference/training-api.md:75
 msgid ""
-"Non-finite numeric values are converted to JSON `null` before encoding so each line "
-"remains valid RFC 8259 JSON."
+"Non-finite numeric values are converted to JSON `null` before encoding so"
+" each line remains valid RFC 8259 JSON."
 msgstr "编码前会将非有限数值转换为 JSON `null`，以确保每行仍是有效的 RFC 8259 JSON。"
 
-#: ../../en/reference/training-api.md:63
+#: ../../en/reference/training-api.md:78
 msgid ""
-"For a normal local run the documented sequence begins with one or more `progress` "
-"events and ends in `complete`, `paused`, or `aborted`. Remote runs can emit `phase` "
-"before training and can terminate with `error` if the SSH process fails without "
-"another terminal event."
+"For a normal local run the documented sequence begins with "
+"`run_registered`, then one or more `progress` events, and ends in "
+"`complete`, `paused`, or `aborted`. Remote runs emit `run_registered` "
+"after bootstrap and validation succeed, can emit `phase` before training,"
+" and can terminate with `error` if the SSH process fails without another "
+"terminal event."
 msgstr ""
-"正常本地运行的文档化序列以一个或多个 `progress` 事件开始，并以 `complete`、`paused` 或 `aborted` 结束。远程运行可在训练前发出 "
-"`phase`，若 SSH 进程失败且没有其他终止事件，则可以 `error` 结束。"
+"对于普通本地运行，文档化的事件序列以 `run_registered` 开始，随后是一个或多个 `progress` 事件，并以 "
+"`complete`、`paused` 或 `aborted` 结束。远程运行在引导和验证成功后发出 "
+"`run_registered`，可在训练前发出 `phase`，若 SSH 进程失败且没有其他终止事件，则可以 `error` 结束。"
 
-#: ../../en/reference/training-api.md:68
+#: ../../en/reference/training-api.md:84
 msgid "Sweep routes"
 msgstr "扫参路由"
 
@@ -292,11 +388,11 @@ msgstr "`POST /api/train/sweep`"
 
 #: ../../en/reference/training-api.md:6
 msgid ""
-"Stream `sweep_started`, `sweep_progress`, `sweep_row`, then `sweep_complete` or "
-"`sweep_aborted`"
+"Stream `sweep_started`, `sweep_progress`, `sweep_row`, then "
+"`sweep_complete` or `sweep_aborted`"
 msgstr ""
-"依次流式传输 `sweep_started`、`sweep_progress`、`sweep_row`，然后是 `sweep_complete` 或 "
-"`sweep_aborted`"
+"依次流式传输 `sweep_started`、`sweep_progress`、`sweep_row`，然后是 `sweep_complete` "
+"或 `sweep_aborted`"
 
 #: ../../en/reference/training-api.md:6
 msgid "`POST /api/train/sweep/control`"
@@ -322,8 +418,10 @@ msgstr "`POST /api/train/coordinate-descent/control`"
 msgid "Request coordinate-descent abort by session ID"
 msgstr "按会话 ID 请求中止坐标下降"
 
-#: ../../en/reference/training-api.md:77
+#: ../../en/reference/training-api.md:93
 msgid ""
-"These route contracts do not define a scientific acceptance threshold. The client or "
-"experiment protocol must decide what result counts as success."
+"These route contracts do not define a scientific acceptance threshold. "
+"The client or experiment protocol must decide what result counts as "
+"success."
 msgstr "这些路由契约不定义科学验收阈值。客户端或实验协议必须决定何种结果算作成功。"
+

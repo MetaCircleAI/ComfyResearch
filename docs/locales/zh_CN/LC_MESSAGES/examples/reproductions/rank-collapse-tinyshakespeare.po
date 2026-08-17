@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Comfy Research \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-25 12:34+0800\n"
+"POT-Creation-Date: 2026-08-15 20:07+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -19,44 +19,44 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:7
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:8
 msgid "Representation Compression and Information Flow · Spectral audit"
 msgstr "表征压缩与信息流 · 谱审计"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:10
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:11
 msgid "Rank Collapse on Real Text (TinyShakespeare)"
 msgstr "真实文本上的秩坍塌（TinyShakespeare）"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:13
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:14
 msgid ""
-"A small causal Transformer trained from scratch on real TinyShakespeare "
-"text reveals the same warmup → expansion → compression RankMe signature "
+"A small causal Transformer trained from scratch on real TinyShakespeare  "
+"text reveals the same warmup → expansion → compression RankMe signature  "
 "that the paper measures on intermediate Pythia/OLMo checkpoints."
 msgstr ""
 "在真实 TinyShakespeare 文本上从头训练的小型因果 Transformer，呈现出与论文在中间 Pythia/OLMo "
 "checkpoint 中测得相同的预热 → 扩张 → 压缩 RankMe 特征。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:23
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:24
 msgid "GS"
 msgstr "绍阳"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:28
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:29
 msgid "Author"
 msgstr "作者"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:36
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:37
 msgid "Scope"
 msgstr "范围"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:38
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:39
 msgid "**Phenomenon reproduction (spectral audit)**"
 msgstr "**现象复现（谱审计）**"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Abstract"
 msgstr "摘要"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:43
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:44
 msgid ""
 "This template trains a small causal Transformer from scratch on real "
 "TinyShakespeare text so the entire rank-collapse pipeline remains "
@@ -66,259 +66,208 @@ msgid ""
 "intermediate-checkpoint experiment on real pretraining corpora."
 msgstr ""
 "此模板在真实 TinyShakespeare 文本上从头训练一个小型因果 Transformer，让整个秩坍塌流程都能在 Comfy "
-"Research 中编辑和运行。每次记录时，均在每个 token 位置的 final-hidden 表征上计算 RankMe 和 alphaReQ。"
-"这是一次谱审计，不是论文基于真实 pretraining 语料进行的完整中间 checkpoint 实验。"
+"Research 中编辑和运行。每次记录时，均在每个 token 位置的 final-hidden 表征上计算 RankMe 和 "
+"alphaReQ。这是一次谱审计，不是论文基于真实 pretraining 语料进行的完整中间 checkpoint 实验。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:51
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:52
 msgid ""
 "**Paper:** [Tracing the Representation Geometry of Language Models from "
 "Pretraining to Post-training](https://arxiv.org/abs/2509.23024)"
-msgstr "**论文：** [Tracing the Representation Geometry of Language Models from Pretraining to Post-training](https://arxiv.org/abs/2509.23024)"
+msgstr ""
+"**论文：** [Tracing the Representation Geometry of Language Models from "
+"Pretraining to Post-training](https://arxiv.org/abs/2509.23024)"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:53
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:54
 msgid "**Template:** `repro: Rank Collapse TinyShakespeare spectral audit`"
 msgstr "**模板：** `repro: Rank Collapse TinyShakespeare spectral audit`"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:55
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:56
 msgid "**Template ID:** `repro-rank-collapse-tinyshakespeare-pretraining`"
 msgstr "**模板 ID：** `repro-rank-collapse-tinyshakespeare-pretraining`"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:57
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:58
 msgid "Reproduction Goal"
 msgstr "复现目标"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:59
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:60
 msgid ""
-"The paper's main experiment measures RankMe and alphaReQ on last-token "
-"hidden states of intermediate Pythia/OLMo checkpoints evaluated on "
-"FineWeb. That protocol requires downloading multi-terabyte checkpoint "
-"series and a real pretraining corpus, which is not feasible inside an "
-"editable Comfy Research graph."
-msgstr ""
-"论文的主要实验是在 FineWeb 上评估中间 Pythia/OLMo checkpoint 的末 token 隐藏状态，并在其上测量 RankMe 和 "
-"alphaReQ。该方案需要下载数 TB 的 checkpoint 序列和真实 pretraining 语料，无法在可编辑的 Comfy Research 图中实现。"
+"Show that the final-hidden RankMe curve **rises, then falls** over "
+"training on real TinyShakespeare text."
+msgstr "证明在真实 TinyShakespeare 文本上训练时，final-hidden RankMe 曲线会**先升后降**。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:65
-msgid "This template instead asks a narrower question:"
-msgstr "此模板转而提出一个更窄的问题："
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:67
-msgid ""
-"Does the same spectral signature (warmup → expansion → compression) "
-"appear when a small causal Transformer is trained from scratch on real "
-"text, with RankMe/alphaReQ measured on every token position of the final "
-"hidden state?"
-msgstr ""
-"当一个小型因果 Transformer 在真实文本上从头训练，并在最终隐藏状态的每个 token 位置测量 RankMe/alphaReQ "
-"时，是否会出现相同的谱特征（预热 → 扩张 → 压缩）？"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:72
-msgid ""
-"If yes, the mechanism is not an artifact of the paper's checkpoint "
-"protocol; it is a property of the learning dynamics themselves."
-msgstr "如果会出现，这一机制便不是论文 checkpoint 协议造成的产物，而是学习动态本身的属性。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:75
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:63
 msgid "Experiment Configuration"
 msgstr "实验配置"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:77
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:65
 msgid "Paper vs. template settings"
 msgstr "论文与模板设置"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Item"
 msgstr "项目"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Paper (main experiment)"
 msgstr "论文（主要实验）"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Template (spectral audit)"
 msgstr "模板（谱审计）"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Corpus"
 msgstr "语料"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "real pretraining corpora (FineWeb eval)"
 msgstr "真实 pretraining 语料（在 FineWeb 上评估）"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "real TinyShakespeare word-level corpus"
 msgstr "真实的 TinyShakespeare 词级语料"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Model"
 msgstr "模型"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Pythia / OLMo (intermediate checkpoints)"
 msgstr "Pythia / OLMo（中间 checkpoint）"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "small causal Transformer trained from scratch"
 msgstr "从头训练的小型因果 Transformer"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Vocab"
 msgstr "词表"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "large subword BPE"
 msgstr "大型子词 BPE"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "corpus-derived top-256 words + PAD/BOS/EOS/UNK"
 msgstr "从语料中得到的前 256 个词 + PAD/BOS/EOS/UNK"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Context"
 msgstr "上下文"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "long-context eval"
 msgstr "长上下文评估"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "32-token windows"
 msgstr "32-token 窗口"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "RankMe/alphaReQ"
 msgstr "RankMe/alphaReQ 指标"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "last-token hidden state"
 msgstr "末 token 隐藏状态"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "every token position as a sample from `lm_head::input`"
 msgstr "每个 token 位置都作为 `lm_head::input` 的一个样本"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "Horizon"
 msgstr "范围"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
 msgid "full pretraining"
 msgstr "完整 pretraining"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:40
-msgid "100,000 steps (evidence horizon, not CI)"
-msgstr "100,000 步（证据时域，而非 CI）"
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:41
+msgid "20,000 steps (evidence horizon, not CI)"
+msgstr "20,000 步（证据时域，而非 CI）"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:88
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:76
 msgid "Node graph"
 msgstr "节点图"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:102
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:90
 msgid "Key parameters"
 msgstr "关键参数"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:104
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:92
 msgid ""
-"**Dataset** (`tinyshakespeare_lm_dataset`): `vocabSize = 256`, "
-"`contextLength = 32`, `trainSize = 4000`, `testSize = 0`, `seed = 0`, "
-"`initSeed = 0`, `stride = 1`."
+"The paper's model, corpus, and horizon are not directly portable to a "
+"from-scratch CI-friendly run, so this template scales every axis down at "
+"once: a `modelDim = 4`, 4-head, 4-layer causal Transformer (paper: Pythia"
+"/OLMo-scale checkpoints) over a `contextLength = 32` window on the real "
+"TinyShakespeare corpus (paper: FineWeb eval), trained for `20,000` steps "
+"(paper: full pretraining) with AdamW `learningRate = 0.005`, `beta2 = "
+"0.99`, `weightDecay = 0.001`, and `batchSize = 32`. RankMe and alphaReQ "
+"are both read from `lm_head::input`, sampling every token position rather"
+" than only the last one. The exact per-node values (including `numHeads`,"
+" `ffDim`, `epsilon`, and the observable flags) are locked by the "
+"Template's Baseline Test."
 msgstr ""
-"**数据集**（`tinyshakespeare_lm_dataset`）：`vocabSize = 256`、`contextLength = "
-"32`、`trainSize = 4000`、`testSize = 0`、`seed = 0`、`initSeed = 0`、`stride ="
-" 1`。"
+"论文的模型、语料和时域无法直接搬到一次从头开始且对 CI 友好的运行上，因此本模板一次性缩小了每个维度：在真实 TinyShakespeare "
+"语料（论文：FineWeb eval）上，用一个 `modelDim = 4`、4 头、4 层的因果 "
+"Transformer（论文：Pythia/OLMo 规模的 checkpoint），在 `contextLength = 32` 窗口上，用 "
+"AdamW（`learningRate = 0.005`、`beta2 = 0.99`、`weightDecay = "
+"0.001`、`batchSize = 32`）训练 `20,000` 步（论文：完整预训练）。RankMe 和 alphaReQ 都从 "
+"`lm_head::input` 读取，采样每个 token 位置，而不仅仅是最后一个。各节点的精确取值（包括 "
+"`numHeads`、`ffDim`、`epsilon` 和 observable 标志）由该 Template 的 Baseline Test "
+"锁定。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:107
-msgid ""
-"**Model** (`transformer_token_model`): `vocabSize = 256`, `contextLength "
-"= 32`, `modelDim = 16`, `numHeads = 4`, `numLayers = 3`, `ffDim = 64`, "
-"`activation = \"gelu\"`, `encoderBackend = \"stable\"`, `encoderDropout ="
-" 0.0`, `tieEmbeddingLmHead = \"yes\"`, `causalAttention = \"yes\"`, `seed"
-" = 0`."
-msgstr ""
-"**模型**（`transformer_token_model`）：`vocabSize = 256`、`contextLength = "
-"32`、`modelDim = 16`、`numHeads = 4`、`numLayers = 3`、`ffDim = "
-"64`、`activation = \"gelu\"`、`encoderBackend = \"stable\"`、`encoderDropout"
-" = 0.0`、`tieEmbeddingLmHead = \"yes\"`、`causalAttention = \"yes\"`、`seed "
-"= 0`。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:112
-msgid ""
-"**Optimizer** (`adamw_optimizer`): `learningRate = 0.002`, `beta1 = 0.9`,"
-" `beta2 = 0.999`, `epsilon = 1e-8`, `weightDecay = 0.01`."
-msgstr ""
-"**优化器**（`adamw_optimizer`）：`learningRate = 0.002`、`beta1 = 0.9`、`beta2 = "
-"0.999`、`epsilon = 1e-8`、`weightDecay = 0.01`。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:115
-msgid ""
-"**Loss** (`cross_entropy_loss`): `lossScale = 1.0`, `labelSmoothing = "
-"0.0`."
-msgstr "**损失**（`cross_entropy_loss`）：`lossScale = 1.0`、`labelSmoothing = 0.0`。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:116
-msgid ""
-"**Trainer**: `trainingSteps = 100000`, `logFrequency = 500`, `batchSize ="
-" 32`, `computeDevice = \"cpu\"`, `gradClipMaxNorm = 1.0`."
-msgstr ""
-"**Trainer**：`trainingSteps = 100000`、`logFrequency = 500`、`batchSize = "
-"32`、`computeDevice = \"cpu\"`、`gradClipMaxNorm = 1.0`。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:118
-msgid "**Observables**:"
-msgstr "**Observables**："
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:119
-msgid ""
-"`observable_representation_rankme`: `representationId = "
-"\"lm_head::input\"`, `tokenPositionsAsSamples = true`, "
-"`captureTrajectories = false`."
-msgstr ""
-"`observable_representation_rankme`：`representationId = "
-"\"lm_head::input\"`、`tokenPositionsAsSamples = true`、`captureTrajectories"
-" = false`。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:122
-msgid ""
-"`observable_representation_alpha_req`: `representationId = "
-"\"lm_head::input\"`, `tokenPositionsAsSamples = true`."
-msgstr ""
-"`observable_representation_alpha_req`：`representationId = "
-"\"lm_head::input\"`、`tokenPositionsAsSamples = true`。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:125
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:105
 msgid "Run in Comfy Research"
 msgstr "在 Comfy Research 中运行"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:127
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:107
 msgid ""
 "Open **Templates** and load `repro: Rank Collapse TinyShakespeare "
 "spectral audit`."
 msgstr "打开 **Templates**，加载 `repro: Rank Collapse TinyShakespeare spectral audit`。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:128
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:108
 msgid ""
 "Click **Train** on the `Trainer` node. The first run will download the "
 "TinyShakespeare corpus if it is not already cached locally."
 msgstr "在 `Trainer` 节点上点击 **Train**。如果本地尚未缓存，首次运行会下载 TinyShakespeare 语料。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:130
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:110
 msgid ""
 "Inspect the `Final-hidden RankMe` panel for the warmup → expansion → "
-"compression signature over the 100,000-step horizon."
-msgstr "在 `Final-hidden RankMe` 面板中查看 100,000 步证据时域内的预热 → 扩张 → 压缩特征。"
+"compression signature over the 20,000-step horizon."
+msgstr "在 `Final-hidden RankMe` 面板中查看 20,000 步时域内的预热 → 扩张 → 压缩特征。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:132
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:112
 msgid ""
 "Cross-check `Final-hidden alphaReQ` for the power-law tail exponent; it "
 "should track the RankMe curve inversely during compression."
 msgstr "对照查看 `Final-hidden alphaReQ` 的幂律尾部指数；在压缩期间，它应与 RankMe 曲线反向变化。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:135
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:116
+msgid "Hyperparameter sensitivity: weight decay"
+msgstr "超参数敏感性：weight decay"
+
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:118
+msgid ""
+"The template default uses `learningRate = 0.005` and `weightDecay = "
+"0.001`. At `weightDecay = 0.01` the collapse signature is suppressed: the"
+" decay flattens the narrow `d_model = 4` spectrum before the transient "
+"RankMe expansion can form, so warmup → expansion → compression never "
+"separates from noise. This makes the optimizer setting part of the "
+"phenomenon boundary, not an arbitrary default."
+msgstr ""
+"模板默认使用 `learningRate = 0.005` 和 `weightDecay = 0.001`。在 `weightDecay = "
+"0.01` 下坍塌特征会被抑制：衰减会在瞬态 RankMe 扩张形成之前压平狭窄的 `d_model = 4` 谱，因此预热 → 扩张 → "
+"压缩永远无法从噪声中分离出来。这使得优化器设置成为该现象边界的一部分，而不是一个任意的默认值。"
+
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:125
 msgid "Data is downloaded, not synthesized"
 msgstr "数据下载而来，并非合成"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:137
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:127
 msgid ""
 "The `tinyshakespeare_lm_dataset` node downloads the real TinyShakespeare "
 "corpus. **Download failure is an error, never a synthetic fallback** - "
@@ -327,78 +276,80 @@ msgstr ""
 "`tinyshakespeare_lm_dataset` 节点会下载真实 TinyShakespeare "
 "语料。**下载失败就是错误，绝不回退到合成数据**——这保证了本审计中“真实文本”的主张。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:141
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:131
 msgid "Results"
 msgstr "结果"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:143
-msgid "RankMe trajectory"
-msgstr "RankMe 轨迹"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:145
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:133
 msgid ""
-"Over the 100,000-step horizon the RankMe curve exhibits the three-phase "
-"signature:"
-msgstr "在 100,000 步证据时域内，RankMe 曲线呈现出三阶段特征："
+"The screenshot below comes from the real ComfyResearch UI: the template-"
+"default `modelDim = 4` graph after training, with live RankMe / alphaReQ "
+"/ loss panels visible."
+msgstr ""
+"下方截图来自真实的 ComfyResearch UI：模板默认的 `modelDim = 4` 图在训练后的样子，实时 RankMe / "
+"alphaReQ / loss 面板均可见。"
+
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:137
+msgid "ComfyResearch canvas after the rank-collapse training run completed"
+msgstr "rank-collapse 训练运行完成后的 ComfyResearch 画布"
+
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:141
+msgid ""
+"Live ComfyResearch UI after training: optimizer (`lr=0.005`, "
+"`weightDecay=0.001`), Trainer (`100000` steps in this run), and the "
+"RankMe / alphaReQ / Training Viz panels showing the collapse signature."
+msgstr ""
+"训练后的实时 ComfyResearch UI：优化器（`lr=0.005`、`weightDecay=0.001`）、Trainer（本次运行 "
+"`100000` 步），以及展示坍塌特征的 RankMe / alphaReQ / Training Viz 面板。"
+
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:146
+msgid "Tuning the bottleneck"
+msgstr "调节瓶颈"
 
 #: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:148
 msgid ""
-"**Warmup (early steps):** RankMe starts near the initialization ceiling "
-"because the tied embedding + LM head still produce near-uniform logits."
+"**`modelDim`** sets the width of the final-hidden bottleneck that RankMe "
+"measures. Everything else (dataset, steps, optimizer) is held fixed at "
+"the template defaults; only `modelDim` (and the matching `numHeads`) is "
+"overridden. Smaller `modelDim` gives a tighter bottleneck, and the "
+"compression phase is easier to see and holds up longer. Try `2`, `4`, and"
+" `8` yourself in the Trainer's `modelDim` field and watch how the RankMe "
+"trajectory changes."
 msgstr ""
-"**预热（训练早期）：** RankMe 起始时接近初始化上限，因为绑定的 embedding 与 LM head 仍会产生近似均匀的 "
-"logits。"
+"**`modelDim`** 设置 RankMe 所测量的 final-hidden "
+"瓶颈宽度。其他一切（数据集、步数、优化器）都固定在模板默认值；只有 `modelDim`（以及配套的 `numHeads`）会被覆盖。更小的 "
+"`modelDim` 会带来更紧的瓶颈，压缩阶段更容易观察，且持续更久。可以自行在 Trainer 的 `modelDim` 字段中尝试 "
+"`2`、`4` 和 `8`，观察 RankMe 轨迹如何变化。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:151
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:156
 msgid ""
-"**Entropy expansion (mid training):** as the model begins to fit real-"
-"word co-occurrence, the final-hidden representation differentiates and "
-"RankMe rises."
-msgstr "**熵扩张（训练中期）：** 模型开始拟合真实词语的共现关系时，final-hidden 表征随之分化，RankMe 上升。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:154
-msgid ""
-"**Terminal compression (late training):** the leading singular values "
-"separate and RankMe compresses toward the bottleneck imposed by `modelDim"
-" = 16` and the tied embedding."
-msgstr "**末端压缩（训练后期）：** 前导奇异值逐渐分离，RankMe 向 `modelDim = 16` 和绑定 embedding 所施加的瓶颈收缩。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:158
-msgid "alphaReQ"
-msgstr "alphaReQ 指数"
+"If the phenomenon doesn't show up, shrink `modelDim` or lower "
+"`weightDecay` -- a bottleneck that's too wide or too strongly regularized"
+" hides the compression phase within any practical step budget."
+msgstr "如果该现象没有出现，缩小 `modelDim` 或降低 `weightDecay`：过宽或正则化过强的瓶颈会在任何实际步数预算内掩盖压缩阶段。"
 
 #: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:160
 msgid ""
-"The alphaReQ exponent (power-law tail index of the singular-value "
-"spectrum) moves inversely to RankMe during compression: as RankMe drops, "
-"alphaReQ rises, confirming that the spectrum steepens - exactly the "
-"signature the paper reports on real pretraining checkpoints."
+"The screenshot below is a real negative example: `modelDim = 8` under the"
+" same final settings (`lr=0.005`, `weightDecay=0.001`, `100000` steps in "
+"this run). The RankMe curve dips briefly around the early steps, but the "
+"bottleneck is too wide to sustain compression; the rank quickly returns "
+"to a high value and stays there, confirming that the lack of collapse is "
+"not a hyperparameter mistake but a width effect."
 msgstr ""
-"压缩期间，alphaReQ 指数（奇异值谱的幂律尾部指数）与 RankMe 反向变化：RankMe 下降时，alphaReQ "
-"上升，表明谱变得更陡——这正是论文在真实 pretraining checkpoint 中报告的特征。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:165
-msgid "Boundary of the audit"
-msgstr "审计边界"
+"下方截图是一个真实的反例：在相同的最终设置（`lr=0.005`、`weightDecay=0.001`，本次运行 `100000` 步）下使用 "
+"`modelDim = 8`。RankMe "
+"曲线在早期步数附近短暂下探，但瓶颈太宽，无法维持压缩；秩很快回到较高值并停留在那里，证实没有出现坍塌并非超参数设置错误，而是宽度效应。"
 
 #: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:167
-msgid ""
-"This is a spectral audit of a *trained-from-scratch* small model, not the"
-" paper's intermediate-checkpoint protocol on Pythia/OLMo."
-msgstr "这是对一个*从头训练*的小型模型进行的谱审计，而非论文针对 Pythia/OLMo 的中间 checkpoint 协议。"
+msgid "TinyShakespeare modelDim=8 results showing no sustained rank collapse"
+msgstr "TinyShakespeare modelDim=8 结果，未出现持续的秩坍塌"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:169
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:171
 msgid ""
-"The 100,000-step default is an **evidence horizon, not CI**. The smoke "
-"test shortens only an in-memory copy of the template and does not assert "
-"the phenomenon."
-msgstr "默认的 100,000 步是**证据时域，而非 CI**。冒烟测试只会缩短模板的内存副本，不会对该现象作断言。"
-
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:172
-msgid ""
-"No prior exploratory curve is inherited as PASS; download failure is an "
-"error rather than a synthetic fallback."
-msgstr "不会把既有的探索曲线直接作为 PASS 继承；下载失败就是错误，不会回退到合成数据。"
+"`modelDim = 8` real-text run: a transient early dip is erased by the wide"
+" bottleneck, so the collapse signature does not persist."
+msgstr "`modelDim = 8` 真实文本运行：早期的瞬态下探被宽瓶颈抹平，因此坍塌特征不会持续。"
 
 #: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:175
 msgid "Interpretation"
@@ -414,46 +365,83 @@ msgid ""
 "dynamics under cross-entropy on real language, not an artifact of the "
 "checkpoint-sampling protocol."
 msgstr ""
-"这次运行从定性上支持论文在真实文本上的核心机制：即使因果 Transformer 是从头训练的（而非在多个 pretraining checkpoint 上测量），"
-"其 final-hidden 表征也呈现相同的预热 → 扩张 → 压缩 RankMe "
+"这次运行从定性上支持论文在真实文本上的核心机制：即使因果 Transformer 是从头训练的（而非在多个 pretraining "
+"checkpoint 上测量），其 final-hidden 表征也呈现相同的预热 → 扩张 → 压缩 RankMe "
 "特征。这表明，在真实语言上采用交叉熵时，该现象源于学习动态本身，而非 checkpoint 采样协议。"
 
 #: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:185
+msgid ""
+"Step budget also matters, not just bottleneck width. At the template "
+"default (`modelDim = 4`), RankMe does not stay at its post-compression "
+"trough within the first 20,000 steps: after dipping to `1.3271` at step "
+"400 it recovers to `2.3789` by step 20,000. Extending the same run to "
+"100,000 steps shows the rank continuing to drift downward, reaching "
+"`2.0396` at step 100,000 with a near-flat terminal slope (`-6.4e-7` per "
+"step over the last 5,000 steps). The \"partial collapse\" label therefore"
+" depends on horizon: the early trough is sharp and real, but full "
+"equilibration happens slowly and the rank does not instantly plateau at "
+"the trough. A narrower bottleneck (`modelDim = 2`) suppresses this slow "
+"dynamics and stays collapsed through 20,000 steps, while a wide enough "
+"bottleneck (`modelDim = 8`) never sustains compression at this horizon."
+msgstr ""
+"步数预算同样重要，不仅仅是瓶颈宽度。在模板默认设置（`modelDim = 4`）下，RankMe 在前 20,000 "
+"步内并不会停留在压缩后的谷值：第 400 步下探到 `1.3271` 后，到第 20,000 步已回升至 `2.3789`。将同一运行延伸到 "
+"100,000 步，可以看到秩继续向下漂移，在第 100,000 步达到 `2.0396`，终末斜率接近平坦（最后 5,000 步中每步 "
+"`-6.4e-7`）。因此“部分坍塌”这一标签取决于时间跨度：早期的谷值又急又真实，但完全平衡的过程很缓慢，秩不会立即在谷值处停滞。更窄的瓶颈（`modelDim"
+" = 2`）会抑制这种缓慢动力学，并在 20,000 步内保持坍塌状态，而足够宽的瓶颈（`modelDim = 8`）在此时间跨度上从不维持压缩。"
+
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:199
 msgid "Limitations"
 msgstr "局限性"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:187
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:201
 msgid ""
-"Small model (`d = 16`, 3 layers, 4 heads) on a tiny corpus "
-"(TinyShakespeare); this is not a claim about large-scale pretraining."
-msgstr "小型模型（`d = 16`、3 层、4 个 heads）在小型语料 TinyShakespeare 上运行；这并不主张适用于大规模 pretraining。"
+"Small model (`d = 4`, 4 layers, 4 heads) on a tiny corpus "
+"(TinyShakespeare), trained from scratch rather than measured across "
+"Pythia/OLMo pretraining checkpoints; this is not a claim about large-"
+"scale pretraining."
+msgstr ""
+"小型模型（`d = 4`、4 层、4 个 head）在小型语料（TinyShakespeare）上从头训练，而非在 Pythia/OLMo 预训练"
+" checkpoint 之间测量；这并不主张适用于大规模预训练。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:189
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:205
 msgid ""
 "The audit measures every token position as a sample from "
 "`lm_head::input`, whereas the paper evaluates last-token hidden states on"
 " FineWeb."
 msgstr "审计将每个 token 位置视为 `lm_head::input` 的样本来测量，而论文是在 FineWeb 上评估末 token 隐藏状态。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:192
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:208
 msgid ""
-"100,000 steps is an evidence horizon; the smoke test does not assert the "
-"phenomenon and CI only verifies the pipeline runs."
-msgstr "100,000 步是证据时域；冒烟测试不对该现象作断言，CI 仅验证流程能够运行。"
+"20,000 steps is the default evidence horizon, not CI; the smoke test only"
+" shortens an in-memory copy of the template to verify the pipeline runs, "
+"it does not assert the phenomenon. A 100,000-step continuation was run "
+"for `modelDim = 4` to check long-horizon behavior."
+msgstr ""
+"默认的 20,000 步是**证据时域，而非 "
+"CI**；冒烟测试只会缩短模板的内存副本以验证流水线可运行，不会对该现象作断言。为检查长时域行为，还针对 `modelDim = 4` 运行了一次"
+" 100,000 步的延续实验。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:194
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:212
+msgid ""
+"Download failure of the TinyShakespeare corpus is an error, never a "
+"synthetic fallback."
+msgstr "TinyShakespeare 语料下载失败是一个错误，绝不会退化为合成数据。"
+
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:214
 msgid ""
 "No test split is used; the audit is about representation geometry, not "
 "generalization."
 msgstr "不使用测试集划分；本审计关注表征几何，而非泛化。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:196
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:216
 msgid "No Grokking task is used."
 msgstr "未使用 Grokking 任务。"
 
-#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:198
+#: ../../en/examples/reproductions/rank-collapse-tinyshakespeare.md:218
 msgid ""
 "These limitations mean the result should be read as a small-scale "
 "spectral audit that corroborates the mechanism, not as a replication of "
 "the paper's full main experiment."
 msgstr "这些局限意味着，应将结果视为印证该机制的小规模谱审计，而非论文完整主要实验的复现。"
+

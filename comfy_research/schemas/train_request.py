@@ -17,6 +17,9 @@ class TrainRequest(BaseModel):
     edges: list[Edge] = Field(default_factory=list)
     resume: dict[str, Any] | None = None
     hessian_oversized_policy: Literal["skip", "force"] | None = None
+    run_origin: Literal["human", "agent", "sweep"] = "human"
+    run_group_id: str | None = None
+    run_parent_id: str | None = None
 
 
 def sanitize_train_ndjson_value(obj: Any) -> Any:

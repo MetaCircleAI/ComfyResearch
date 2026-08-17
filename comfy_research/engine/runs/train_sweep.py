@@ -17,8 +17,10 @@ from comfy_research.engine.runs.sweep_control import (
     unregister_sweep_session,
 )
 from comfy_research.engine.crl.crl_run import iter_crl_events_from_context, prepare_crl_run
+from comfy_research.engine.runs.run_writer import RunWriter, build_run_record, capture_events
 from comfy_research.engine.runs.trainer_run import iter_trainer_events_from_context, prepare_trainer_run
 from comfy_research.schemas.graph import Edge, Node, NodeKind
+from comfy_research.schemas.train_request import TrainRequest
 
 MAX_SWEEP_POINTS = 256
 
@@ -191,7 +193,7 @@ def validate_sweep_request(body: TrainSweepRequest) -> None:
     nmap = {n.id: n for n in body.nodes}
     if body.trainer_node_id not in nmap:
         raise ValueError("trainer_node_id not found in nodes.")
-    tk = str(nmap[body.trainer_node_id].type)
+    tk = nmap[body.trainer_node_id].type
     if not has_capability(tk, "trainer_runner"):
         raise ValueError("trainer_node_id must refer to a trainer or crl_trainer node.")
 
@@ -276,7 +278,17 @@ def iter_sweep_events(body: TrainSweepRequest) -> Iterator[dict[str, Any]]:
                         resume=None,
                         hessian_oversized_policy="skip",
                     )
-                    event_iter = iter_trainer_events_from_context(ctx_sup)
+                    inner_req = TrainRequest(
+                        trainer_node_id=body.trainer_node_id,
+                        nodes=nodes_p,
+                        edges=body.edges,
+                    )
+                    inner_writer = RunWriter(
+                        build_run_record(inner_req, origin="sweep", group_id=session_id)
+                    )
+                    event_iter = capture_events(
+                        iter_trainer_events_from_context(ctx_sup), inner_writer
+                    )
                 complete: dict[str, Any] | None = None
                 for ev in event_iter:
                     if ev.get("type") == "complete":
@@ -288,6 +300,8 @@ def iter_sweep_events(body: TrainSweepRequest) -> Iterator[dict[str, Any]]:
                     if ev.get("type") == "paused":
                         err = "training_paused_not_supported_in_sweep"
                         break
+                if hasattr(event_iter, "close"):
+                    event_iter.close()
                 if err:
                     pass
                 elif complete is None:

@@ -52,6 +52,7 @@ def test_docs_pages_publish_identity_and_governance() -> None:
         "reference/index.md": "overview",
         "reference/application.md": "reference",
         "reference/training-api.md": "reference",
+        "reference/runs-api.md": "reference",
         "reference/data-contracts.md": "reference",
         "reference/node-contracts.md": "reference",
         "reference/support-status.md": "reference",

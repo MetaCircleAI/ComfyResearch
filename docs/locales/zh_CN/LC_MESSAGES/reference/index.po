@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Comfy Research \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-24 14:05+0800\n"
+"POT-Creation-Date: 2026-08-15 20:07+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -19,23 +19,27 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../en/reference/index.md:27 ../../en/reference/index.md:63
+#: ../../en/reference/index.md:27 ../../en/reference/index.md:70
 msgid "Application"
 msgstr "应用"
 
-#: ../../en/reference/index.md:34 ../../en/reference/index.md:63
+#: ../../en/reference/index.md:34 ../../en/reference/index.md:70
 msgid "Training API"
 msgstr "训练 API"
 
-#: ../../en/reference/index.md:41 ../../en/reference/index.md:63
+#: ../../en/reference/index.md:41 ../../en/reference/index.md:70
 msgid "Data contracts"
 msgstr "数据契约"
 
-#: ../../en/reference/index.md:48 ../../en/reference/index.md:63
+#: ../../en/reference/index.md:48 ../../en/reference/index.md:70
+msgid "Runs API"
+msgstr "运行 API"
+
+#: ../../en/reference/index.md:55 ../../en/reference/index.md:70
 msgid "Node contracts"
 msgstr "Node 契约"
 
-#: ../../en/reference/index.md:55 ../../en/reference/index.md:63
+#: ../../en/reference/index.md:62 ../../en/reference/index.md:70
 msgid "Support status"
 msgstr "支持状态"
 
@@ -49,21 +53,24 @@ msgstr "运行时与文件契约"
 
 #: ../../en/reference/index.md:13
 msgid ""
-"Exact commands, routes, document versions, generated artifacts, and support "
-"boundaries for the current development source."
+"Exact commands, routes, document versions, generated artifacts, and "
+"support boundaries for the current development source."
 msgstr "当前开发源码的确切命令、路由、文档版本、生成产物和支持边界。"
 
 #: ../../en/reference/index.md:17
 msgid ""
-"Use these pages to look up a contract. For task sequences, return to the [User Guide"
-"](../user-guide/index.md). The interactive FastAPI schema at `/docs` lists every "
-"development endpoint; this reference concentrates on the supported stable workflow."
+"Use these pages to look up a contract. For task sequences, return to the "
+"[User Guide](../user-guide/index.md). The interactive FastAPI schema at "
+"`/docs` lists every development endpoint; this reference concentrates on "
+"the supported stable workflow."
 msgstr ""
-"使用这些页面查阅契约。对于任务步骤，请返回[用户指南](../user-guide/index.md)。`/docs` 中的交互式 FastAPI schema "
-"列出每个开发端点；本参考集中说明受支持的稳定工作流。"
+"使用这些页面查阅契约。对于任务步骤，请返回[用户指南](../user-guide/index.md)。`/docs` 中的交互式 FastAPI"
+" schema 列出每个开发端点；本参考集中说明受支持的稳定工作流。"
 
 #: ../../en/reference/index.md:31
-msgid "CLI options, environment variables, remote precedence, and local state paths."
+msgid ""
+"CLI options, environment variables, remote precedence, and local state "
+"paths."
 msgstr "CLI 选项、环境变量、远程配置优先级和本地状态路径。"
 
 #: ../../en/reference/index.md:38
@@ -75,9 +82,16 @@ msgid "Graph, workspace, and saved-library document shapes and versions."
 msgstr "图、工作区和已保存库文档的结构及版本。"
 
 #: ../../en/reference/index.md:52
+msgid "Async run submission, lifecycle, metrics, and retention."
+msgstr "异步运行提交、生命周期、指标和保留策略。"
+
+#: ../../en/reference/index.md:59
 msgid "Definition sources, generated outputs, and validation commands."
 msgstr "定义来源、生成输出和验证命令。"
 
-#: ../../en/reference/index.md:59
-msgid "Stable documentation scope, experimental areas, and development-version policy."
+#: ../../en/reference/index.md:66
+msgid ""
+"Stable documentation scope, experimental areas, and development-version "
+"policy."
 msgstr "稳定文档范围、实验性领域和开发版本策略。"
+
